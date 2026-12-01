@@ -1,41 +1,46 @@
-# 言宜 Tact V0.7 · 课堂语音版
+# 言宜 Tact V0.7 · 课堂语音试用版
 
-5个主题、15节课的中文情境练习。学生打开课堂网址即可录音、核对转写并获取针对回答的三维反馈，无需下载安装包或语音模型。
+5个主题、15节课的中文情境练习。设计为学生打开课堂HTTPS链接即可录音、核对文字并获取三维反馈，无需下载Windows包或语音模型。
 
-**状态：代码与本地端到端测试已完成，教师端云服务尚未开通。GitHub Pages仍是V0.6，不能把它当成新版课堂语音入口。** V0.7保存在 `classroom-voice-v07` 分支；正式链接需部署并验收后提供。
+**当前状态：课堂版代码已完成本地验证，腾讯云接入通过模拟测试，尚未配置真实教师账号或上线。** 最新代码在 `classroom-voice-v07` 分支，GitHub Pages仍是旧版静态页面，不能作为新版语音课堂入口。
 
-## V0.7 本次修改
+## V0.7 修改内容
 
-1. **学生端免安装。** 录音由课堂服务器统一识别，取消对本机Windows语音包和浏览器在线听写的依赖；前端与语音服务部署在同一HTTPS网址。
-2. **录音到解析全流程。** 浏览器直接采集麦克风音频、转为16kHz单声道PCM，最多30秒；识别文字可修改，再进入原有三项反馈。支持导入录音、无声检测、取消、错误提示和失败重传。
-3. **多人课堂支持。** 增加有界识别队列、可选课堂口令、上传大小和时间限制、来源校验及识别进程故障恢复。离开页面释放麦克风，过期结果不写入其他课程。
-4. **更快打开网页。** 将内嵌音频拆成按需播放的静态文件。首页约0.3MB，不再打开时一次下载约27MB音频；音频文件支持长期缓存。
-5. **提供教师部署配置。** 增加Docker、Render新加坡配置和[逐步部署说明](DEPLOY.md)。语音模型在服务器构建时自动下载并校验SHA256；不需要购买第三方语音API。
+1. **免安装语音输入。** 使用浏览器麦克风采集与HTTPS服务转写，学生不需要安装语音包。默认部署采用腾讯云一句话识别，教师服务器也不需要下载模型；原本地SenseVoice模式保留供开发验证。
+2. **可核对后再分析。** 每段最多30秒，支持导入录音、取消、无声检测、网络失败后手动重传；识别文字可以更正，再进入原有三项反馈。页面离开时释放麦克风，过期结果不会串到别的课程。
+3. **课堂控制。** 云语音必须配置课堂口令；上传、等待队列和请求频率有限制。免费额度不足时明确提示改用文字，不把服务故障解释为学生答错。
+4. **网页更轻。** 首页由约27MB缩小至约0.3MB，朗读音频按点击加载，支持缓存。
+5. **免费额度部署。** 默认 `render.yaml` 使用Render Free实例与 `Dockerfile.cloud`，已移除原25美元/月默认部署。教师逐步配置见[DEPLOY.md](DEPLOY.md)。
 
-教师服务器会产生托管费用，部署前须确认。配置为1 CPU / 2GB，2026-12-01 [Render官网报价](https://render.com/pricing)为25美元/月计算资源费，其他费用以账户显示为准。学生不需要托管账号。中国大陆与海外网络、真实手机和学生口音仍需上线后实测。
+## 预算：先尽量免费试课
 
-## 验证与限制
+截至2026-12-02，[腾讯云计费说明](https://cloud.tencent.com/document/product/1093/35686)提供一句话识别每月5000次免费额度。老师保持该服务**后付费关闭**，不购买资源包，用完免费额度时暂停语音；文字练习可继续。30名学生各完成15课×3次语音，是1350次，重录或重传可能额外消耗额度。
 
-- 15节课、30个听力答案分支、45轮回答、15个有声完成页的课程检查通过。
-- 隔离Chrome使用中文WAV模拟麦克风，走真实AudioWorklet采集和SenseVoice识别，得到“三点可以，我们在哪家咖啡店见。”，随后生成三项反馈。录音导入、取消、离开页面、手机宽度显示、进度保存也通过。
-- API测试覆盖课堂口令、来源校验、大小限制、静音、队列容量、故障恢复及源文件不可访问。
-- Windows / Node24 / 单识别线程：待机373MiB、峰值468MiB；12份10秒录音同时提交约11.3秒全部完成；30秒录音约3.6秒。该结果不代表云端性能，也不构成整班并发保证。
-- GitHub Actions检查Linux Docker构建和2GB/1CPU限制下的真实中文识别，结果以该分支的工作流状态为准。未完成真实移动Safari、跨境网络和外国学习者口音验收。
+[Render免费实例](https://render.com/docs/free)没有固定实例月费，但有流量和构建额度，闲置15分钟休眠，重新打开约需一分钟。先使用无付款方式的免费账户；官网说明此时超出额度会暂停服务/构建，不追加计费。若账户已绑定付款方式，需要另行核对超额计费设置。此方案用于小范围试课，不承诺不限量、全天候可用或全球网络稳定。
 
-录音发送到教师部署的课堂服务器，仅在内存中用于识别，不写入录音文件或转写日志。失败时前端暂存在内存以便重传，取消或离开页面即释放。学习进度和已提交对话保存在学生当前浏览器。反馈使用课程专用规则，不是通用大模型评分，不评估发音或口音。
+## 已完成与待完成验证
+
+- 本地课程检查通过：15课、30个听力答案分支、45轮回答、15个有声完成页。
+- Windows Chrome + 测试中文麦克风 + 本地SenseVoice全流程通过，含课堂口令、刷新后重填、录音导入、上传失败重试、无服务提示、取消和学习记录。
+- API检查通过：来源校验、课堂口令、上传限制、静音拒绝、队列满载、识别进程崩溃和超时恢复。
+- 云版干净安装验证通过：不安装本地识别引擎、不下载模型，加载官方SDK后进程启动内存约77MiB。
+- 腾讯云适配器使用官方SDK；已用模拟接口检查音频传参、额度/权限/网络失败处理，不自动重试。**还没有进行腾讯云真实识别，不能把模拟结果当成识别成功。**
+- Linux Docker检查配置已提交，但目前未取得GitHub Actions运行结果。还需上线验收、实际手机浏览器、中国大陆/海外网络与外国学习者口音测试。
+
+录音通过课堂服务器发给语音识别服务。本应用不写入录音文件或转写日志；失败时页面内存暂存供重传，取消或离开即释放。已提交回答和学习进度保存在学生当前浏览器中。反馈使用课程专用规则，分析表达内容，不是通用大模型评分，也不评价发音。
 
 ## 开发与检查
 
-需要Node.js 24。先运行 `npm ci --ignore-scripts`，然后 `npm run model:fetch`、`npm run build`、`npm start`。模型下载需要支持bzip2的tar。打开本机 `http://127.0.0.1:8766`；正式学生使用须部署HTTPS，详见[DEPLOY.md](DEPLOY.md)。
+需要Node.js 24。云版依赖安装：`npm ci --omit=optional --ignore-scripts`。然后 `npm run build`、`npm test`。配置秘密环境变量和 `ASR_PROVIDER=tencent` 后 `npm start`，具体步骤见[DEPLOY.md](DEPLOY.md)。
 
-- `npm test`：课程与反馈规则。
-- `npm run test:server`：课堂API和故障恢复。
-- `npm run test:browser`：Windows Chrome端到端录音与课程流程。
-- `npm run test:load`：真实中文音频并发与进程内存测量，结果在本地 `checks/load-results.json`。
+- `npm run test:cloud`：云识别SDK与模拟异常处理，不调用收费接口。
+- `npm run test:server`：课堂API、队列和故障恢复。
+- `npm run test:browser`：Windows Chrome麦克风端到端，需要本地识别依赖及模型。
+- `npm run test:load`：本地SenseVoice负载测试，不代表腾讯云或免费托管性能。
 
-主要文件：`source/voice.js`录音与转写；`recorder-worklet.js`麦克风采集；`server.cjs`课堂接口；`speech-worker.cjs`中文识别；`source/practice.js`课程要求；`source/revision.js`反馈和完成页。`npm run build`生成 `index.html` 和 `assets/audio/`。
+主要文件：`source/voice.js`录音交互；`recorder-worklet.js`麦克风采集；`server.cjs`课堂接口；`tencent-asr.cjs`及 `cloud-speech-worker.cjs`云识别；`source/practice.js`课程要求；`source/revision.js`反馈和完成页。构建生成 `index.html` 与 `assets/audio/`。
 
-模型来源：[sherpa-onnx / SenseVoice](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)，依赖sherpa-onnx-node 2.0.3；模型许可随服务器下载包保留。模型和tokens校验值写在 `scripts/fetch-model.cjs`；模型、运行依赖和密钥不提交到GitHub。
+SDK：[腾讯云官方Node.js SDK](https://github.com/TencentCloud/tencentcloud-sdk-nodejs)，ASR包4.1.355；可选本地引擎：[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)，模型下载与校验脚本在 `scripts/fetch-model.cjs`。依赖、模型和密钥均不提交到GitHub。
 
 ## 旧版与更新历史
 

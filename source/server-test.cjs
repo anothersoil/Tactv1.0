@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {createClassroomServer}=require('../server.cjs');
-const wait=ms=>new Promise(r=>setTimeout(r,ms));let workers=[],stall=false,engineError=false;
-class FakeWorker extends EventEmitter{constructor(){super();workers.push(this);setImmediate(()=>this.emit('message',{ready:true,rss:1000}))}postMessage(m){if(!stall)setTimeout(()=>this.emit('message',engineError?{id:m.id,error:true}:{id:m.id,text:'三点可以，在哪家咖啡店见？'}),20)}terminate(){this.emit('exit',1);return Promise.resolve()}}
-const app=createClassroomServer({env:{PORT:'8772',HOST:'127.0.0.1',PUBLIC_ORIGIN:'https://class.example',CLASS_CODE:'test-class',REQUESTS_PER_IP_MINUTE:'1000'},workerFactory:()=>new FakeWorker(),jobTimeoutMs:1500}),base='http://127.0.0.1:8772';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let workers=[],stall=false,engineError=false,cloudFailure=false;
+class FakeWorker extends EventEmitter{constructor(){super();workers.push(this);setImmediate(()=>this.emit('message',{ready:true,rss:1000}))}postMessage(m){this.calls=(this.calls||0)+1;if(!stall)setTimeout(()=>this.emit('message',cloudFailure?{id:m.id,error:true,cloudError:{kind:'quota',status:429,code:'QUOTA_EXHAUSTED',error:'额度用完',error_en:'No allowance'}}:engineError?{id:m.id,error:true}:{id:m.id,text:'三点可以，在哪家咖啡店见？'}),20)}terminate(){this.emit('exit',1);return Promise.resolve()}}
+const app=createClassroomServer({env:{PORT:'8772',HOST:'127.0.0.1',PUBLIC_ORIGIN:'https://class.example',CLASS_CODE:'test-class',REQUESTS_PER_IP_MINUTE:'1000'},workerFactory:()=>new FakeWorker(),jobTimeoutMs:1500,quotaCooldownMs:200}),base='http://127.0.0.1:8772';
 const pcm=Buffer.alloc(16000);for(let i=0;i<pcm.length;i+=2)pcm.writeInt16LE(2000,i);
 async function request(body=pcm,headers={},method='POST',url='/api/transcribe'){const r=await fetch(base+url,{method,headers:{'Content-Type':'application/octet-stream','X-Class-Code':'test-class',Origin:'https://class.example',...headers},...(method==='POST'?{body}:{})});return {status:r.status,headers:r.headers,body:r.status===204?'':await r.text()}}
 (async()=>{app.start();await wait(50);
@@ -25,5 +25,6 @@ async function request(body=pcm,headers={},method='POST',url='/api/transcribe'){
  await wait(2200);assert.equal((await request()).status,200);
  assert.equal(JSON.parse((await request(undefined,{},'GET','/api/health')).body).storesAudio,false);
  stall=true;assert.equal((await request()).status,504);stall=false;await wait(2200);assert.equal((await request()).status,200);
+ cloudFailure=true;assert.equal((await request()).status,429);const calls=workers.at(-1).calls;cloudFailure=false;assert.equal((await request()).status,429);assert.equal(workers.at(-1).calls,calls);await wait(250);assert.equal((await request()).status,200);
  console.log('PASS: classroom code, CORS, preflight, payload limits, silence, failure recovery, queue capacity, worker restart and hung-job recovery, private source denied, worklet served.');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>app.close());

@@ -1,18 +1,22 @@
-# Review the paid instance price before creating this service.
 services:
   - type: web
     name: tact-classroom
     runtime: docker
+    dockerfilePath: ./Dockerfile.cloud
     branch: classroom-voice-v07
     region: singapore
-    plan: 1c-2g
+    plan: free
     numInstances: 1
     healthCheckPath: /api/health
     autoDeployTrigger: 'off'
     envVars:
-      - key: ASR_THREADS
-        value: "1"
+      - key: ASR_PROVIDER
+        value: tencent
       - key: CLASS_CODE
         sync: false
+      - key: TENCENTCLOUD_SECRET_ID
+        sync: false
+      - key: TENCENTCLOUD_SECRET_KEY
+        sync: false
       - key: REQUESTS_PER_IP_MINUTE
-        value: "240"
+        value: "120"
