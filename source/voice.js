@@ -1,84 +1,96 @@
-let voiceBusy=false,voiceTicket=0,voiceStream=null,voiceRecorder=null,voiceTimer=null,voiceAbort=null,localSpeech=null;
-let voiceState='idle',voiceMessage='';
-const localOrigin=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
-async function checkLocalSpeech(){
- if(!localOrigin)return false;
- try{const r=await fetch('/api/health',{signal:AbortSignal.timeout(4000)});const j=await r.json();localSpeech=!!j.ready;return localSpeech}catch{localSpeech=false;return false}
-}
+let voiceBusy=false,voiceTicket=0,voiceStream=null,voiceRecorder=null,voiceTimer=null,voiceAbort=null;
+let voiceState='idle',voiceMessage='',voiceContext=null,voiceRetry=null,classCode='',needsClassCode=false;
+// The page and speech API share the classroom HTTPS origin. No student model download.
 function speechBox(){
- const available=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
- return '<section class="voice-panel"><p>'+bi(localOrigin?'点击开始录音，说一句中文，再点结束。识别后核对文字，点击发送即可查看解析。':'使用文件夹中的“启动言宜”可开启本地中文识别。也可以尝试浏览器听写，或使用中文输入法的麦克风。',localOrigin?'Record a Chinese reply, then stop. Check the transcript and send it for feedback.':'Open “启动言宜” in the folder for local recognition. Browser or keyboard dictation may also be available.')+'</p>'+(localOrigin?'<button type="button" class="secondary" data-voice="record" '+(voiceState==='transcribing'||voiceState==='requesting'?'disabled':'')+'>'+bi(voiceState==='recording'?'■ 结束录音，转成文字':'🎙 开始录音（最多30秒）',voiceState==='recording'?'■ Stop and transcribe':'🎙 Start recording (up to 30 seconds)')+'</button><label>'+bi('或选择一段录音','Or choose an audio recording')+'<input type="file" id="transcribe-file" accept="audio/*" '+(voiceBusy?'disabled':'')+'></label>':available?'<button type="button" class="secondary" data-voice="browser">'+bi(dictation?'结束听写':'开始浏览器听写',dictation?'Stop dictation':'Start browser dictation')+'</button>':'')+'<p id="voice-status" class="voice-status '+(voiceBusy?'voice-live':'')+'" role="status" aria-live="polite">'+esc(voiceMessage||'准备好后开始。 Ready when you are.')+'</p>'+(voiceBusy?'<button type="button" class="textbtn" data-voice="cancel">'+bi('取消','Cancel')+'</button>':'')+'<p class="small">'+bi(localOrigin?'录音仅在本机识别；解析针对识别后的表达内容。':'请核对识别文字。解析针对表达内容，不评价发音。',localOrigin?'Recognition stays on this computer. Feedback analyses the transcribed content.':'Check the transcript. Feedback covers content, not pronunciation.')+'</p></section>';
+ return '<section class="voice-panel"><p>'+bi('点击开始录音，说一句中文，再点结束。核对识别文字后，发送查看解析。','Record a Chinese reply, then stop. Check the transcript and send it for feedback.')+'</p>'+(needsClassCode?'<label for="class-code">'+bi('课堂口令（向老师获取）','Class code (ask your teacher)')+'</label><input id="class-code" type="password" autocomplete="off" maxlength="128" value="'+esc(classCode)+'" '+(voiceBusy?'disabled':'')+'>':'')+'<button type="button" class="secondary" data-voice="record" '+(voiceState==='transcribing'||voiceState==='requesting'?'disabled':'')+'>'+bi(voiceState==='recording'?'■ 结束录音，转成文字':'🎙 开始录音（最多30秒）',voiceState==='recording'?'■ Stop and transcribe':'🎙 Start recording (up to 30 seconds)')+'</button><label>'+bi('或选择一段录音','Or choose an audio recording')+'<input type="file" id="transcribe-file" accept="audio/*" '+(voiceBusy?'disabled':'')+'></label><p id="voice-status" class="voice-status '+(voiceBusy?'voice-live':'')+'" role="status" aria-live="polite">'+esc(voiceMessage||'准备好后开始。 Ready when you are.')+'</p>'+(voiceBusy?'<button type="button" class="textbtn" data-voice="cancel">'+bi('取消','Cancel')+'</button>':'')+(voiceRetry&&!voiceBusy?'<button type="button" class="secondary" data-voice="retry">'+bi('重试这段录音','Retry this recording')+'</button>':'')+'<p class="small">'+bi('录音会发送到老师的课堂服务器进行识别，不保存录音。解析针对文字内容，不评价发音。','Audio is sent to your teacher’s classroom server for transcription and is not saved. Feedback covers the text, not pronunciation.')+'</p></section>';
 }
-function voiceStatus(state,message){voiceState=state;voiceMessage=message;render();}
-function endDictation(){
- voiceTicket++;clearTimeout(voiceTimer);voiceAbort?.abort();voiceAbort=null;
- if(dictation){const d=dictation;dictation=null;try{d.abort()}catch{}}
- if(voiceRecorder&&voiceRecorder.state!=='inactive'){try{voiceRecorder.stop()}catch{}}
- voiceRecorder=null;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;voiceBusy=false;voiceState='idle';
-}
+function voiceStatus(state,message){voiceState=state;voiceMessage=message;render()}
+function releaseMic(){clearTimeout(voiceTimer);voiceRecorder?.node?.disconnect();voiceRecorder?.source?.disconnect();voiceRecorder=null;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;const ctx=voiceContext;voiceContext=null;if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})}
+function endDictation(){voiceTicket++;voiceAbort?.abort();voiceAbort=null;releaseMic();voiceRetry=null;voiceBusy=false;voiceState='idle'}
 function voiceError(e){
- if(e.name==='NotAllowedError'||e.name==='SecurityError')return '麦克风权限未开启。请点地址栏的权限图标，允许麦克风后重试。 Microphone permission is required.';
- if(e.name==='NotFoundError')return '没有找到麦克风。请连接麦克风，或选择录音文件。 No microphone found.';
- if(e.name==='NotReadableError')return '麦克风可能被其他应用占用。关闭占用后重试。 Microphone is busy.';
- if(e.name==='TimeoutError')return '识别用时较长，请重试一段更短的录音。 Recognition timed out; try a shorter recording.';
- return e.message||'录音识别失败，请重试。 Recording could not be transcribed.';
+ if(e.name==='NotAllowedError'||e.name==='SecurityError')return '请允许麦克风权限，并从老师发来的 HTTPS 链接打开网页。 Please allow the microphone and use your teacher’s HTTPS link.';
+ if(e.name==='NotFoundError')return '没有找到麦克风，可选择录音文件或输入文字。 No microphone found. Choose an audio file or type your reply.';
+ if(e.name==='NotReadableError')return '麦克风可能被其他应用占用，请关闭占用后重试。 Microphone is busy. Close other recording apps and retry.';
+ if(e.name==='AbortError'||e.name==='TimeoutError')return '连接超时，可以重试这段录音。 Connection timed out. You can retry this recording.';
+ if(e instanceof TypeError)return '暂时连不上课堂语音服务，请检查网络后重试。 Cannot reach the classroom speech service. Check your connection and retry.';
+ return e.message||'无法识别这段录音，请重试。 Could not transcribe this recording. Please retry.';
 }
-async function transcribeAudio(blob,ticket,route,index,original){
- if(ticket!==voiceTicket)return;
- voiceBusy=true;voiceStatus('transcribing','正在把录音转成文字…… Transcribing your recording…');
- let ctx;
+async function checkClassroom(ticket){
+ if(location.protocol==='file:')throw Error('请打开老师提供的课堂网址使用语音。 Open your teacher’s classroom link to use voice input.');
+ const response=await fetch('/api/health',{signal:AbortSignal.timeout(8000),cache:'no-store'});
+ if(!response.headers.get('content-type')?.includes('application/json'))throw Error('这个链接尚未连接课堂语音服务，请向老师获取课堂网址。 This link has no classroom speech service. Ask your teacher for the classroom URL.');
+ const data=await response.json();if(ticket!==voiceTicket)return false;
+ if(data.app!=='tact-v07')throw Error('课堂语音服务需要更新，请告知老师。 Please ask your teacher to update the speech service.');
+ needsClassCode=!!data.requiresClassCode;
+ if(!response.ok||!data.ready)throw Error('课堂语音服务正在启动，请稍后重试。 The classroom speech service is starting. Please retry shortly.');
+ if(needsClassCode&&!classCode)throw Error('请输入老师提供的课堂口令，然后再开始。 Enter your teacher’s class code, then try again.');
+ return true;
+}
+async function pcmFromBuffer(buffer){
+ if(buffer.duration>30.1)throw Error('每次最多录制30秒，请选更短的一段。 Use a recording of up to 30 seconds.');
+ if(buffer.duration<0.25)throw Error('录音太短，请说完一句后再结束。 Please finish a short sentence before stopping.');
+ const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const offline=new Offline(1,Math.min(480000,Math.ceil(buffer.duration*16000)),16000),source=offline.createBufferSource();source.buffer=buffer;source.connect(offline.destination);source.start();
+ const samples=(await offline.startRendering()).getChannelData(0),pcm=new ArrayBuffer(samples.length*2),view=new DataView(pcm);let energy=0;
+ samples.forEach((n,i)=>{energy+=n*n;view.setInt16(i*2,Math.max(-32768,Math.min(32767,Math.round(n*32767))),true)});
+ if(Math.sqrt(energy/samples.length)<0.0015)throw Error('没有听到清楚的声音，请靠近麦克风重试。 No clear audio. Move closer to the microphone and try again.');
+ return pcm;
+}
+async function sendRecording(recording,ticket){
+ if(ticket!==voiceTicket)return;voiceBusy=true;voiceRetry=recording;voiceStatus('transcribing','正在识别，同学较多时请稍等…… Transcribing; please wait if the class is busy…');
+ const controller=new AbortController();voiceAbort=controller;const timeout=setTimeout(()=>controller.abort(),90000);
  try{
-  if(blob.size>20*1024*1024)throw Error('请选择20MB以内、30秒以内的录音。 Choose a recording under 20 MB and 30 seconds.');
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const buffer=await ctx.decodeAudioData(await blob.arrayBuffer());
-  if(buffer.duration>30.6)throw Error('录音超过30秒，请选更短的一段。 Please use a recording of up to 30 seconds.');
-  if(buffer.duration<0.25)throw Error('录音太短，请说完一句后再结束。 The recording is too short.');
-  const offline=new OfflineAudioContext(1,Math.ceil(buffer.duration*16000),16000),src=offline.createBufferSource();src.buffer=buffer;src.connect(offline.destination);src.start();
-  const mono=(await offline.startRendering()).getChannelData(0),pcm=new ArrayBuffer(mono.length*2),view=new DataView(pcm);let energy=0;
-  mono.forEach((n,i)=>{energy+=n*n;view.setInt16(i*2,Math.max(-32768,Math.min(32767,Math.round(n*32767))),true)});
-  if(Math.sqrt(energy/mono.length)<0.0015)throw Error('录音中声音太小或没有声音，请靠近麦克风重试。 No clear audio; move closer and try again.');
+  const response=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/octet-stream',...(classCode?{'X-Class-Code':classCode}:{})},body:recording.pcm,signal:controller.signal});
+  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('课堂语音服务暂时不可用，请稍后重试。 Speech service unavailable. Please retry shortly.');
+  const data=await response.json();if(ticket!==voiceTicket)return;
+  if(response.status===401)needsClassCode=true;
+  if(!response.ok){if(response.status===422)voiceRetry=null;throw Error([data.error,data.error_en].filter(Boolean).join(' ')||'识别失败，请重试。 Transcription failed. Please retry.')}
+  if(page()!==recording.route||activeUnit()?.turn!==recording.index)return;
+  const transcript=String(data.text||'').replace(/<\|[^|]*\|>/g,'').trim();if(!transcript){voiceRetry=null;throw Error('没有识别到文字，请再说一句。 No words recognised. Please record again.')}
+  const a=activeUnit();a.s.drafts[recording.index]=(recording.original+transcript).slice(0,300);savePractice(a.u.id);voiceRetry=null;voiceBusy=false;
+  voiceStatus('idle','已转成文字。请核对或修改，再发送查看解析。 Transcript ready. Check or edit it, then send for feedback.');
+ }catch(e){if(ticket===voiceTicket){voiceBusy=false;voiceStatus('idle',voiceError(e))}}finally{clearTimeout(timeout);if(ticket===voiceTicket){voiceAbort=null;voiceBusy=false}}
+}
+async function stopCapture(ticket,route,index,original){
+ const recorder=voiceRecorder,ctx=voiceContext;if(!recorder||recorder.stopping)return;recorder.stopping=true;clearTimeout(voiceTimer);voiceStatus('transcribing','正在整理录音…… Preparing your recording…');
+ try{
+  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('录音中断，请重新录制。 Recording interrupted. Please try again.')),3000);recorder.finished=()=>{clearTimeout(timer);resolve()};recorder.node.port.postMessage('stop')});
   if(ticket!==voiceTicket)return;
-  voiceAbort=new AbortController();const timeout=setTimeout(()=>voiceAbort?.abort(),90000);
-  let res;try{res=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:pcm,signal:voiceAbort.signal})}finally{clearTimeout(timeout)}
-  const data=await res.json();if(!res.ok)throw Error(data.error||'本地语音识别暂不可用。 Local recognition is unavailable.');
-  if(ticket!==voiceTicket||page()!==route||activeUnit()?.turn!==index)return;
-  const transcript=String(data.text||'').replace(/<\|[^|]*\|>/g,'').trim();
-  if(!transcript)throw Error('没有识别出文字，请再清楚地说一句。 No words recognised; please try again.');
-  const a=activeUnit();a.s.drafts[index]=(original+transcript).slice(0,300);savePractice(a.u.id);voiceBusy=false;
-  voiceStatus('idle','已转成文字。请检查下方内容，确认后发送查看解析。 Transcript ready. Check it below, then send.');
- }catch(e){if(ticket===voiceTicket){voiceBusy=false;voiceStatus('idle',e.name==='AbortError'?'识别已取消或超时，请重试。 Recognition cancelled or timed out.':voiceError(e))}}
- finally{if(ctx)await ctx.close().catch(()=>{});if(ticket===voiceTicket){voiceAbort=null;voiceBusy=false}}
+  const count=recorder.chunks.reduce((n,c)=>n+c.length,0),buffer=ctx.createBuffer(1,Math.max(1,Math.min(count,Math.floor(ctx.sampleRate*30))),ctx.sampleRate),channel=buffer.getChannelData(0);let offset=0;
+  for(const chunk of recorder.chunks){const size=Math.min(chunk.length,channel.length-offset);if(size<=0)break;channel.set(chunk.subarray(0,size),offset);offset+=size}
+  releaseMic();const pcm=await pcmFromBuffer(buffer);await sendRecording({pcm,route,index,original},ticket);
+ }catch(e){if(ticket===voiceTicket){releaseMic();voiceBusy=false;voiceStatus('idle',voiceError(e))}}
 }
 async function recordLocal(){
- if(voiceRecorder?.state==='recording'){voiceRecorder.stop();return}
- if(voiceBusy)return;
+ if(voiceState==='recording'){voiceRecorder?.stop();return}if(voiceBusy)return;
  const a=activeUnit();if(!a)return;endDictation();const ticket=voiceTicket,route=page(),index=a.turn,original=a.s.drafts[index];
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){voiceStatus('idle','当前浏览器不支持录音，请用新版 Chrome 或 Edge 从“启动言宜”打开。 Use Chrome or Edge with the local launcher.');return}
- voiceBusy=true;voiceStatus('requesting','正在准备麦克风，请允许录音权限…… Preparing microphone; allow access…');
+ if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode){voiceStatus('idle','请用新版 Chrome、Edge 或 Safari 打开老师的 HTTPS 课堂链接，也可输入文字。 Use current Chrome, Edge or Safari with your teacher’s HTTPS link, or type your reply.');return}
+ voiceBusy=true;voiceStatus('requesting','正在准备麦克风，请允许录音权限…… Preparing microphone; please allow access…');
  try{
-  if(!await checkLocalSpeech())throw Error('本地识别服务未就绪，请重新打开“启动言宜”。 Local recognition is not ready; reopen the launcher.');
-  if(ticket!==voiceTicket)return;
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();voiceContext=ctx;await ctx.resume();
+  if(!await checkClassroom(ticket))return;if(ticket!==voiceTicket)return;
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
-  if(ticket!==voiceTicket){stream.getTracks().forEach(t=>t.stop());return}
-  voiceStream=stream;const recorder=new MediaRecorder(stream),chunks=[];voiceRecorder=recorder;
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onerror=()=>{if(ticket===voiceTicket){endDictation();voiceStatus('idle','录音失败，请重新开始。 Recording failed; try again.')}};
-  recorder.onstop=()=>{clearTimeout(voiceTimer);stream.getTracks().forEach(t=>t.stop());if(ticket!==voiceTicket)return;voiceRecorder=null;voiceStream=null;transcribeAudio(new Blob(chunks,{type:recorder.mimeType}),ticket,route,index,original)};
-  recorder.start();voiceTimer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},30000);
-  voiceStatus('recording','正在录音……说完请点“结束录音”。 Recording… tap Stop when finished.');
+  if(ticket!==voiceTicket){stream.getTracks().forEach(t=>t.stop());return}voiceStream=stream;
+  await ctx.audioWorklet.addModule('recorder-worklet.js');if(ticket!==voiceTicket)return;
+  const source=ctx.createMediaStreamSource(stream),node=new AudioWorkletNode(ctx,'tact-recorder'),recorder={node,source,chunks:[],stopping:false};voiceRecorder=recorder;
+  node.port.onmessage=e=>{if(ticket!==voiceTicket)return;if(e.data.samples){recorder.chunks.push(e.data.samples);recorder.count=(recorder.count||0)+e.data.samples.length;if(recorder.count>=ctx.sampleRate*30&&!recorder.stopping)recorder.stop()}if(e.data.done)recorder.finished?.()};
+  node.onprocessorerror=()=>{if(ticket===voiceTicket){endDictation();voiceStatus('idle','录音中断，请重新开始。 Recording interrupted. Please try again.')}};
+  recorder.stop=()=>stopCapture(ticket,route,index,original);source.connect(node);node.connect(ctx.destination);
+  voiceTimer=setTimeout(recorder.stop,30000);voiceStatus('recording','正在录音……说完请点“结束录音”。 Recording… tap Stop when finished.');
  }catch(e){if(ticket===voiceTicket){endDictation();voiceStatus('idle',voiceError(e))}}
 }
-function startDictation(){
- if(dictation){dictation.stop();return}
- const Constructor=window.SpeechRecognition||window.webkitSpeechRecognition,a=activeUnit();
- if(!Constructor||!a)return;endDictation();const ticket=voiceTicket,route=page(),index=a.turn,original=a.s.drafts[index],engine=new Constructor();let received=false,hadError=false;
- dictation=engine;speechRoute=route;voiceBusy=true;engine.lang='zh-CN';engine.continuous=false;engine.interimResults=true;
- engine.onresult=e=>{if(ticket!==voiceTicket||page()!==route||activeUnit()?.turn!==index)return;const words=Array.from(e.results).map(x=>x[0].transcript).join('');a.s.drafts[index]=(original+words).slice(0,300);received=!!words;savePractice(a.u.id);const field=document.getElementById('unit-input');if(field)field.value=a.s.drafts[index]};
- engine.onerror=e=>{if(ticket!==voiceTicket)return;hadError=true;voiceMessage=({'not-allowed':'麦克风权限被拒绝，请允许后重试。 Microphone permission denied.','no-speech':'没有听到清楚的语音，请再试一次。 No clear speech detected.','network':'浏览器在线听写连接失败。请用“启动言宜”的本地识别，或输入法麦克风。 Online dictation failed; use the local launcher.','audio-capture':'未找到可用的麦克风。 No microphone available.'})[e.error]||'浏览器听写不可用，请使用本地识别或输入法听写。 Use local or keyboard dictation.';};
- engine.onend=()=>{if(ticket!==voiceTicket)return;clearTimeout(voiceTimer);dictation=null;voiceBusy=false;voiceStatus('idle',hadError?voiceMessage:received?'识别完成，请核对文字后发送。 Check the transcript before sending.':'未识别到文字，请重试。 No words recognised; try again.')};
- try{engine.start();voiceTimer=setTimeout(()=>{if(dictation===engine)engine.stop()},30000);voiceStatus('recording','正在听写，请说中文…… Listening for Mandarin…')}catch(e){endDictation();voiceStatus('idle',voiceError(e))}
+async function transcribeAudio(blob,ticket,route,index,original){
+ voiceBusy=true;voiceStatus('transcribing','正在读取录音…… Reading your recording…');let ctx;
+ try{
+  if(blob.size>20*1024*1024)throw Error('请选择20MB以内、30秒以内的录音。 Choose a recording under 20 MB and 30 seconds.');
+  if(!await checkClassroom(ticket))return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();let buffer;try{buffer=await ctx.decodeAudioData(await blob.arrayBuffer())}catch{throw Error('浏览器无法读取这个录音格式，请改用网页录音按钮。 This audio format cannot be read. Use the recording button instead.')}
+  await sendRecording({pcm:await pcmFromBuffer(buffer),route,index,original},ticket);
+ }catch(e){if(ticket===voiceTicket){voiceBusy=false;voiceStatus('idle',voiceError(e))}}finally{if(ctx)await ctx.close().catch(()=>{});if(ticket===voiceTicket)voiceBusy=false}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-voice]');if(!b)return;if(b.dataset.voice==='record')recordLocal();else if(b.dataset.voice==='browser')startDictation();else{endDictation();voiceStatus('idle','已取消，可重新录音。 Cancelled; you can start again.')}});
-document.addEventListener('change',async e=>{if(e.target.id!=='transcribe-file'||!e.target.files[0])return;const a=activeUnit();if(!a)return;const file=e.target.files[0];endDictation();await transcribeAudio(file,voiceTicket,page(),a.turn,a.s.drafts[a.turn]);});
+function startDictation(){recordLocal()}
+document.addEventListener('input',e=>{if(e.target.id==='class-code')classCode=e.target.value.trim();if(e.target.id==='unit-input')voiceRetry=null});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-voice]');if(!b)return;if(b.dataset.voice==='record')recordLocal();else if(b.dataset.voice==='retry'&&voiceRetry){const retry=voiceRetry;if(page()===retry.route&&activeUnit()?.turn===retry.index&&!voiceBusy)sendRecording(retry,voiceTicket)}else{endDictation();voiceStatus('idle','已取消，可以重新录音。 Cancelled. You can record again.')}});
+document.addEventListener('change',async e=>{if(e.target.id!=='transcribe-file'||!e.target.files[0]||voiceBusy)return;const a=activeUnit();if(!a)return;const file=e.target.files[0];endDictation();await transcribeAudio(file,voiceTicket,page(),a.turn,a.s.drafts[a.turn])});
 window.addEventListener('hashchange',()=>{endDictation();voiceMessage=''});
 window.addEventListener('pagehide',()=>endDictation());

@@ -1,7 +1,20 @@
 {
   "name": "tact-yanyi",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
-  "scripts": {"start": "node server.cjs", "build": "node source/build.cjs", "test": "node source/qa.cjs"},
-  "dependencies": {"sherpa-onnx-node": "2.0.3"}
+  "scripts": {
+    "start": "node server.cjs",
+    "build": "node source/build.cjs",
+    "test": "node source/qa.cjs",
+    "model:fetch": "node scripts/fetch-model.cjs",
+    "test:server": "node source/server-test.cjs",
+    "test:browser": "node source/browser-test.cjs",
+    "test:load": "node source/load-test.cjs"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "2.0.3"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
 }

@@ -1,0 +1,18 @@
+name: Classroom voice checks
+on:
+  push:
+    branches: [classroom-voice-v07]
+permissions:
+  contents: read
+jobs:
+  linux-classroom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Linux classroom image and check all lessons
+        run: docker build -t tact-classroom-test .
+      - name: Check queue, authentication, payload limits and recovery
+        run: docker run --rm --entrypoint node tact-classroom-test source/server-test.cjs
+      - name: Recognise real Chinese audio under the proposed server limits
+        run: docker run --rm --memory=2g --cpus=1 --entrypoint node tact-classroom-test source/load-test.cjs

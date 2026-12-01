@@ -1,6 +1,45 @@
-# 言宜 Tact V0.6
+# 言宜 Tact V0.7 · 课堂语音版
 
-面向中文学习者的情境练习软件：5个主题、15节课，每课包含听力理解、三轮对话、针对原句的反馈与有声完成页。
+5个主题、15节课的中文情境练习。学生打开课堂网址即可录音、核对转写并获取针对回答的三维反馈，无需下载安装包或语音模型。
+
+**状态：代码与本地端到端测试已完成，教师端云服务尚未开通。GitHub Pages仍是V0.6，不能把它当成新版课堂语音入口。** V0.7保存在 `classroom-voice-v07` 分支；正式链接需部署并验收后提供。
+
+## V0.7 本次修改
+
+1. **学生端免安装。** 录音由课堂服务器统一识别，取消对本机Windows语音包和浏览器在线听写的依赖；前端与语音服务部署在同一HTTPS网址。
+2. **录音到解析全流程。** 浏览器直接采集麦克风音频、转为16kHz单声道PCM，最多30秒；识别文字可修改，再进入原有三项反馈。支持导入录音、无声检测、取消、错误提示和失败重传。
+3. **多人课堂支持。** 增加有界识别队列、可选课堂口令、上传大小和时间限制、来源校验及识别进程故障恢复。离开页面释放麦克风，过期结果不写入其他课程。
+4. **更快打开网页。** 将内嵌音频拆成按需播放的静态文件。首页约0.3MB，不再打开时一次下载约27MB音频；音频文件支持长期缓存。
+5. **提供教师部署配置。** 增加Docker、Render新加坡配置和[逐步部署说明](DEPLOY.md)。语音模型在服务器构建时自动下载并校验SHA256；不需要购买第三方语音API。
+
+教师服务器会产生托管费用，部署前须确认。配置为1 CPU / 2GB，2026-12-01 [Render官网报价](https://render.com/pricing)为25美元/月计算资源费，其他费用以账户显示为准。学生不需要托管账号。中国大陆与海外网络、真实手机和学生口音仍需上线后实测。
+
+## 验证与限制
+
+- 15节课、30个听力答案分支、45轮回答、15个有声完成页的课程检查通过。
+- 隔离Chrome使用中文WAV模拟麦克风，走真实AudioWorklet采集和SenseVoice识别，得到“三点可以，我们在哪家咖啡店见。”，随后生成三项反馈。录音导入、取消、离开页面、手机宽度显示、进度保存也通过。
+- API测试覆盖课堂口令、来源校验、大小限制、静音、队列容量、故障恢复及源文件不可访问。
+- Windows / Node24 / 单识别线程：待机373MiB、峰值468MiB；12份10秒录音同时提交约11.3秒全部完成；30秒录音约3.6秒。该结果不代表云端性能，也不构成整班并发保证。
+- GitHub Actions检查Linux Docker构建和2GB/1CPU限制下的真实中文识别，结果以该分支的工作流状态为准。未完成真实移动Safari、跨境网络和外国学习者口音验收。
+
+录音发送到教师部署的课堂服务器，仅在内存中用于识别，不写入录音文件或转写日志。失败时前端暂存在内存以便重传，取消或离开页面即释放。学习进度和已提交对话保存在学生当前浏览器。反馈使用课程专用规则，不是通用大模型评分，不评估发音或口音。
+
+## 开发与检查
+
+需要Node.js 24。先运行 `npm ci --ignore-scripts`，然后 `npm run model:fetch`、`npm run build`、`npm start`。模型下载需要支持bzip2的tar。打开本机 `http://127.0.0.1:8766`；正式学生使用须部署HTTPS，详见[DEPLOY.md](DEPLOY.md)。
+
+- `npm test`：课程与反馈规则。
+- `npm run test:server`：课堂API和故障恢复。
+- `npm run test:browser`：Windows Chrome端到端录音与课程流程。
+- `npm run test:load`：真实中文音频并发与进程内存测量，结果在本地 `checks/load-results.json`。
+
+主要文件：`source/voice.js`录音与转写；`recorder-worklet.js`麦克风采集；`server.cjs`课堂接口；`speech-worker.cjs`中文识别；`source/practice.js`课程要求；`source/revision.js`反馈和完成页。`npm run build`生成 `index.html` 和 `assets/audio/`。
+
+模型来源：[sherpa-onnx / SenseVoice](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)，依赖sherpa-onnx-node 2.0.3；模型许可随服务器下载包保留。模型和tokens校验值写在 `scripts/fetch-model.cjs`；模型、运行依赖和密钥不提交到GitHub。
+
+## 旧版与更新历史
+
+[V0.6 Windows完整包](https://github.com/anothersoil/Tactv1.0/releases/tag/v0.6.0)继续保留，适用于单机离线使用。课堂版的学生不需要下载该包。
 
 ## 本次更新：V0.6
 
@@ -15,52 +54,3 @@
 7. **增加每节课的祝贺页。** 每完成一节课，显示独立的祝贺界面，包含表情动画、三课星星进度、中文祝贺声音、重播声音按钮，以及继续下一课或返回主题的入口。
 
 学习进度和对话草稿保存在当前浏览器本地。修改前面的回答后，后续轮次会重新练习，避免聊天记录与新回答不对应。
-
-## 使用完整 Windows 版本
-
-下载 [V0.6 完整 Windows 应用包](https://github.com/anothersoil/Tactv1.0/releases/download/v0.6.0/Tact-v06-Windows-x64.zip)，完整解压后双击“启动言宜.cmd”。首次录音请允许麦克风权限。完整包附带 Node 和中文识别模型，无需配置 API Key。
-
-语音在本机识别，转写文字可以修改后再提交。反馈分析表达内容，不评估发音或口音。结束后可运行“关闭言宜服务.cmd”。
-
-## 从源码运行
-
-需要 Windows x64、Node.js 24 和 npm。
-
-1. 执行 `npm ci --ignore-scripts`。
-2. 从[官方语音模型发布页](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2)下载模型，解压到 `models/`，保留包内目录名称。
-3. 确认 `models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/` 下有 `model.int8.onnx` 和 `tokens.txt`。
-4. 执行 `npm start`，打开 http://127.0.0.1:8766 。
-
-模型 SHA256：`C71F0CE00BEC95B07744E116345E33D8CBBE08CEF896382CF907BF4B51A2CD51`。
-tokens.txt SHA256：`F449EB28DC567533D7FA59BE34E2ABCA8784F771850C78A47FB731A31429A1DC`。
-
-源码仓库不包含模型、运行程序和 node_modules；这些文件包含在完整应用包中。源码中的“使用说明.txt”主要描述完整应用包。
-
-## 网页与语音
-
-直接打开 index.html 可使用文字练习和内置朗读。部署到 GitHub Pages 可提供静态网页，但不会运行 server.cjs；本地离线识别仅在 Windows 启动版可用。静态页面的语音输入依赖浏览器听写或输入法听写。
-
-## 已完成的验证
-
-- 15节课、30个选择题解析分支、45轮回答，以及15个课程完成页和学习记录。
-- 实际中文音频的本地识别；使用测试音频模拟麦克风，在隔离Chrome中验证“录音 → 转写 → 核对或修改文字 → 三维反馈”的完整流程。
-- 录音文件导入、静音拒绝、取消录音及离开页面后释放麦克风。
-- 390像素手机宽度布局无横向溢出、祝贺音频播放、刷新后保留进度和重置进度。
-
-测试音频验证不能替代真实学习者口音、实际麦克风环境和其他浏览器的人工验收。
-
-## 维护与检查
-
-- `source/practice.js`：课程任务、引导、参考说法和逐轮要求。
-- `source/revision.js`：对话、反馈和完成页面。
-- `source/voice.js`：录音、转写、取消与错误提示。
-- `server.cjs`：仅监听本机回环地址的语音服务。
-- `npm run build`：重新生成 index.html。
-- `npm test`：检查15节课、30个选择题分支和45轮反馈。
-- `node source/browser-test.cjs`：使用隔离Chrome和测试音频验证完整录音与作答流程，需要安装Chrome和语音依赖。
-
-反馈使用课程专用规则，并非通用大模型评分；对未识别的表达会提示“暂未明确识别到”。
-
-## 语音组件
-
-语音组件：[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)；模型许可请参见下载包内LICENSE及其原始来源。

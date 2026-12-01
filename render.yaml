@@ -1,0 +1,18 @@
+# Review the paid instance price before creating this service.
+services:
+  - type: web
+    name: tact-classroom
+    runtime: docker
+    branch: classroom-voice-v07
+    region: singapore
+    plan: 1c-2g
+    numInstances: 1
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: ASR_THREADS
+        value: "1"
+      - key: CLASS_CODE
+        sync: false
+      - key: REQUESTS_PER_IP_MINUTE
+        value: "240"

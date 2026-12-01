@@ -1,34 +1,90 @@
-// Local-only speech service. Audio is held in memory and is never saved or uploaded.
-const http=require('http'),fs=require('fs'),path=require('path');
-const {Worker,isMainThread,parentPort}=require('worker_threads');
-const modelDir=path.join(__dirname,'models','sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17');
-if(!isMainThread){
- const sherpa=require('sherpa-onnx-node');
- const recognizer=new sherpa.OfflineRecognizer({featConfig:{sampleRate:16000,featureDim:80},modelConfig:{senseVoice:{model:path.join(modelDir,'model.int8.onnx'),language:'zh',useInverseTextNormalization:1},tokens:path.join(modelDir,'tokens.txt'),numThreads:2,provider:'cpu',debug:0}});
- parentPort.postMessage({ready:true});
- parentPort.on('message',({id,pcm})=>{try{const bytes=Buffer.from(pcm),samples=new Float32Array(bytes.length/2);for(let i=0;i<samples.length;i++)samples[i]=bytes.readInt16LE(i*2)/32768;const stream=recognizer.createStream();stream.acceptWaveform({sampleRate:16000,samples});recognizer.decode(stream);const result=recognizer.getResult(stream);parentPort.postMessage({id,text:result.text||''})}catch{parentPort.postMessage({id,error:'语音识别失败，请换一段录音重试。'})}});
-}else{
- const port=Number(process.env.TACT_PORT||8766),host='127.0.0.1',origin='http://'+host+':'+port;
- let ready=false,workerError='',busy=false,seq=0;const pending=new Map(),worker=new Worker(__filename);
- worker.on('message',m=>{if(m.ready){ready=true;console.log('Chinese speech recognition ready: '+origin);return}const res=pending.get(m.id);if(!res)return;pending.delete(m.id);busy=false;json(res,m.error?422:200,m.error?{error:m.error}:{text:m.text})});
- worker.on('error',e=>{ready=false;busy=false;workerError=e.message;console.error('Speech engine:',workerError);for(const res of pending.values())json(res,503,{error:'本地语音服务停止，请重新启动言宜。'});pending.clear()});
- function json(res,status,obj){if(!res.destroyed){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}}
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {Worker}=require('node:worker_threads');
+const ROOT=__dirname,MAX_BYTES=16000*2*30,MAX_QUEUE=20;
+function createClassroomServer(options={}){
+ const env=options.env||process.env,port=Number(env.PORT||env.TACT_PORT||8766),host=env.HOST||(env.PORT?'0.0.0.0':'127.0.0.1');
+ const publicOrigin=env.PUBLIC_ORIGIN||env.RENDER_EXTERNAL_URL||'';
+ const origins=new Set((env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean));if(publicOrigin)origins.add(new URL(publicOrigin).origin);
+ let ready=false,worker=null,active=null,sequence=0,restarts=0,uploads=0,closing=false,restartTimer;const queue=[],rates=new Map();
+ const classHash=env.CLASS_CODE?crypto.createHash('sha256').update(env.CLASS_CODE).digest():null;
+ const metrics={requests:0,completed:0,failed:0,peakRss:0};
+ function json(res,status,body,headers={}){if(!res.destroyed&&!res.writableEnded){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(body))}}
+ function failure(res,status,code,message,en,headers={}){json(res,status,{error:message,error_en:en,code},headers)}
+ function finish(job,status,body){clearTimeout(job.timer);json(job.res,status,body)}
+ function pump(){
+  if(!ready||active)return;
+  while(queue.length){const job=queue.shift();if(job.res.destroyed||job.cancelled){clearTimeout(job.timer);continue}active=job;job.started=Date.now();worker.postMessage({id:job.id,pcm:job.pcm});return}
+ }
+ function boot(){
+  if(closing)return;ready=false;
+  worker=options.workerFactory?options.workerFactory():new Worker(path.join(ROOT,'speech-worker.cjs'),{env:{...process.env,...env}});
+  let handled=false;
+  const fail=()=>{if(handled||closing)return;handled=true;ready=false;
+   if(active){finish(active,503,{code:'ENGINE_RESTARTING',error:'语音服务正在恢复，请稍后重试。',error_en:'The speech service is restarting. Please retry shortly.'});active=null}
+   for(const job of queue.splice(0))finish(job,503,{code:'ENGINE_RESTARTING',error:'语音服务正在恢复，请稍后重试。',error_en:'The speech service is restarting. Please retry shortly.'});
+   if(restarts++<3)restartTimer=setTimeout(boot,2000);
+  };
+  worker.on('message',m=>{
+   if(handled||closing)return;
+   if(m.ready){ready=true;metrics.peakRss=Math.max(metrics.peakRss,m.rss||0);console.log('Chinese speech recognition ready');pump();return}
+   if(!active||m.id!==active.id)return;const job=active;active=null;metrics.peakRss=Math.max(metrics.peakRss,m.rss||0);
+   if(m.error){metrics.failed++;finish(job,422,{code:'RECOGNITION_FAILED',error:'没有识别出清楚的中文，请重录一句。',error_en:'No clear Mandarin was recognised. Please record another reply.'})}
+   else{const text=String(m.text||'').replace(/<\|[^|]*\|>/g,'').trim();if(text){metrics.completed++;finish(job,200,{text})}else{metrics.failed++;finish(job,422,{code:'NO_SPEECH',error:'没有识别到语音，请靠近麦克风重试。',error_en:'No speech recognised. Move closer to your microphone and retry.'})}}
+   pump();
+  });
+  worker.on('error',e=>{console.error('Speech engine unavailable:',e.code||e.name);fail()});worker.on('exit',fail);
+ }
+ function allowed(req,res){
+  const origin=req.headers.origin;
+  if(!origin)return true;
+  const localHost=String(req.headers.host||'');
+  const same=publicOrigin?origin===new URL(publicOrigin).origin:(localHost==='127.0.0.1:'+port||localHost==='localhost:'+port)&&origin==='http://'+localHost;
+  if(!same&&!origins.has(origin)){failure(res,403,'ORIGIN_DENIED','请从老师提供的课堂链接使用语音。','Please use the classroom link supplied by your teacher.');return false}
+  res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');return true;
+ }
+ function rateKey(req){if(env.TRUST_PROXY==='1'){const forwarded=String(req.headers['x-forwarded-for']||'').split(',').map(s=>s.trim()).filter(Boolean);if(forwarded.length)return forwarded.at(-1)}return req.socket.remoteAddress||'unknown'}
+ function rateOK(req){const key=rateKey(req),now=Date.now();let row=rates.get(key);if(!row||now-row.start>60000){row={start:now,count:0};rates.set(key,row)}if(rates.size>5000){for(const [k,r]of rates)if(now-r.start>60000)rates.delete(k);if(rates.size>5000)return false}return ++row.count<=Number(env.REQUESTS_PER_IP_MINUTE||240)}
  const server=http.createServer((req,res)=>{
-  if(req.headers.host!==host+':'+port&&req.headers.host!=='localhost:'+port){json(res,403,{error:'Invalid host'});return}
-  if(req.headers.origin&&![origin,'http://localhost:'+port].includes(req.headers.origin)){json(res,403,{error:'Invalid origin'});return}
-  const url=new URL(req.url,origin);
-  if(req.method==='POST'&&url.pathname==='/api/stop'&&req.headers['content-type']==='application/json'){json(res,200,{stopped:true});server.close();worker.terminate().then(()=>process.exit(0));return}
-  if(req.method==='GET'&&url.pathname==='/api/health'){json(res,200,{ready,app:'tact-v06',speech:workerError?'unavailable':'local'});return}
-  if(req.method==='POST'&&url.pathname==='/api/transcribe'){
-   if(!ready||busy){json(res,503,{error:busy?'正在处理上一段录音，请稍后重试。':'本地识别正在准备，请稍后重试。'});return}
-   if(req.headers['content-type']!=='application/octet-stream'){json(res,415,{error:'Expected PCM audio'});return}
-   const chunks=[];let size=0,ended=false;req.on('data',chunk=>{size+=chunk.length;if(size>16000*2*31){if(!ended){ended=true;json(res,413,{error:'录音超过30秒。'})}return}chunks.push(chunk)});
-   req.on('end',()=>{if(ended)return;if(size<8000||size%2){json(res,400,{error:'录音太短或格式不正确。'});return}if(busy){json(res,503,{error:'正在识别，请稍后重试。'});return}const pcm=Buffer.concat(chunks);let energy=0;for(let i=0;i<size;i+=2)energy+=(pcm.readInt16LE(i)/32768)**2;if(Math.sqrt(energy/(size/2))<0.0015){json(res,422,{error:'没有听到清楚的声音，请靠近麦克风重试。'});return}busy=true;const id=++seq;pending.set(id,res);worker.postMessage({id,pcm});});return;
+  let url;try{url=new URL(req.url,'http://localhost')}catch{res.writeHead(400);res.end();return}
+  if(url.pathname.startsWith('/api/')){
+   if(!allowed(req,res))return;
+   if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Class-Code','Access-Control-Max-Age':'600'});res.end();return}
   }
-  if(req.method==='GET'&&(url.pathname==='/'||url.pathname==='/index.html')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});fs.createReadStream(path.join(__dirname,'index.html')).pipe(res);return}
-  res.writeHead(404);res.end('Not found');
+  if(req.method==='GET'&&url.pathname==='/api/health'){
+   json(res,ready?200:503,{app:'tact-v07',ready,requiresClassCode:!!classHash,maxSeconds:30,queued:queue.length,capacity:MAX_QUEUE,recognition:'classroom-server',storesAudio:false});return;
+  }
+  if(req.method==='POST'&&url.pathname==='/api/transcribe'){
+   if(!ready){failure(res,503,'WARMING_UP','语音服务正在启动，请稍后重试。','The speech service is starting. Please retry shortly.',{'Retry-After':'5'});return}
+   if(classHash){const candidate=crypto.createHash('sha256').update(String(req.headers['x-class-code']||'')).digest();if(!crypto.timingSafeEqual(candidate,classHash)){failure(res,401,'CLASS_CODE_REQUIRED','请输入老师提供的课堂口令。','Enter the class code supplied by your teacher.');return}}
+   if(!rateOK(req)){failure(res,429,'RATE_LIMIT','请求比较频繁，请稍等一分钟再试。','Too many requests. Please wait a minute.',{'Retry-After':'60'});return}
+   if(queue.length+uploads>=MAX_QUEUE){failure(res,429,'BUSY','同学们正在集中作答，请稍等几秒后重试。','Many students are answering. Please retry in a few seconds.',{'Retry-After':'5'});return}
+   if(req.headers['content-type']!=='application/octet-stream'){failure(res,415,'AUDIO_FORMAT','录音格式不支持，请用网页录音按钮重新录制。','Record again using the microphone button.');return}
+   if(Number(req.headers['content-length']||0)>MAX_BYTES){failure(res,413,'TOO_LONG','每次最多录制30秒。','Record up to 30 seconds per reply.');req.resume();return}
+   uploads++;let counted=true;const releaseUpload=()=>{if(counted){counted=false;uploads--}};res.once('close',releaseUpload);const chunks=[];let size=0,done=false;const timer=setTimeout(()=>{if(!done){done=true;failure(res,408,'UPLOAD_TIMEOUT','录音上传超时，请重试。','Audio upload timed out. Please retry.');req.resume()}},20000);
+   req.on('aborted',()=>{done=true;clearTimeout(timer)});req.on('error',()=>{done=true;clearTimeout(timer)});
+   req.on('data',chunk=>{if(done)return;size+=chunk.length;if(size>MAX_BYTES){done=true;clearTimeout(timer);chunks.length=0;failure(res,413,'TOO_LONG','每次最多录制30秒。','Record up to 30 seconds per reply.');return}chunks.push(chunk)});
+   req.on('end',()=>{
+    releaseUpload();clearTimeout(timer);if(done)return;done=true;
+    if(!ready){failure(res,503,'ENGINE_RESTARTING','语音服务正在恢复，请稍后重试。','The speech service is restarting. Please retry shortly.');return}
+    if(size<8000||size%2){failure(res,400,'TOO_SHORT','请说完一句后再结束录音。','Please finish a short sentence before stopping.');return}
+    if(queue.length>=MAX_QUEUE){failure(res,429,'BUSY','当前作答较多，请稍后重试。','The classroom is busy. Please retry shortly.');return}
+    const pcm=Buffer.concat(chunks);let energy=0;for(let i=0;i<size;i+=2)energy+=(pcm.readInt16LE(i)/32768)**2;
+    if(Math.sqrt(energy/(size/2))<0.0015){failure(res,422,'NO_SPEECH','声音太小或没有声音，请靠近麦克风重试。','No clear audio. Move closer to the microphone and retry.');return}
+    const job={id:++sequence,res,pcm,cancelled:false};metrics.requests++;
+    job.timer=setTimeout(()=>{job.cancelled=true;failure(res,504,'RECOGNITION_TIMEOUT','识别用时较长，请稍后重试。','Recognition timed out. Please retry.');const i=queue.indexOf(job);if(i>=0)queue.splice(i,1);if(active===job){ready=false;worker.terminate()}},options.jobTimeoutMs||75000);
+    res.on('close',()=>{job.cancelled=true;const i=queue.indexOf(job);if(i>=0){queue.splice(i,1);clearTimeout(job.timer)}});
+    queue.push(job);pump();
+   });return;
+  }
+  if(req.method==='GET'||req.method==='HEAD'){
+   const asset=/^\/assets\/audio\/[a-f0-9]{16}\.wav$/.test(url.pathname),isIndex=url.pathname==='/'||url.pathname==='/index.html';
+   const worklet=url.pathname==='/recorder-worklet.js';if(asset||isIndex||worklet){const file=path.join(ROOT,isIndex?'index.html':url.pathname.slice(1));fs.stat(file,(err,stat)=>{if(err||!stat.isFile()){res.writeHead(404);res.end();return}const mime=asset?'audio/wav':worklet?'text/javascript; charset=utf-8':'text/html; charset=utf-8';res.writeHead(200,{'Content-Type':mime,'Content-Length':stat.size,'Cache-Control':asset?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff','Permissions-Policy':'microphone=(self)'});if(req.method==='HEAD')res.end();else fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res)});return}
+  }
+  json(res,404,{error:'Not found'});
  });
- server.requestTimeout=120000;server.listen(port,host,()=>console.log('Tact V0.6: '+origin));
- server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Port '+port+' is already in use.':e.message);worker.terminate();process.exitCode=1});
- process.on('SIGINT',()=>{server.close();worker.terminate();process.exit(0)});
+ server.requestTimeout=90000;server.headersTimeout=15000;server.maxRequestsPerSocket=100;
+ function close(){closing=true;ready=false;clearTimeout(restartTimer);for(const j of queue.splice(0))finish(j,503,{error:'Server stopping'});if(active){finish(active,503,{error:'Server stopping'});active=null}server.close();return worker?.terminate()}
+ return {server,metrics,start(){boot();server.listen(port,host,()=>console.log('Tact V0.7 classroom server on '+host+':'+port));return server},close};
 }
+module.exports={createClassroomServer};
+if(require.main===module){const app=createClassroomServer();app.start();for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{app.close();setTimeout(()=>process.exit(0),1000).unref()});}
