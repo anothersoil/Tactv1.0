@@ -57,7 +57,7 @@ function createClassroomServer(options={}){
   }
   if(req.method==='POST'&&url.pathname==='/api/transcribe'){
    if(!ready){failure(res,503,'WARMING_UP','语音服务正在启动，请稍后重试。','The speech service is starting. Please retry shortly.',{'Retry-After':'5'});return}
-   if(classHash){const candidate=crypto.createHash('sha256').update(String(req.headers['x-class-code']||'')).digest();if(!crypto.timingSafeEqual(candidate,classHash)){failure(res,401,'CLASS_CODE_REQUIRED','请输入老师提供的课堂口令。','Enter the class code supplied by your teacher.');return}}
+   if(classHash){const candidate=crypto.createHash('sha256').update(String(req.headers['x-class-code']||'')).digest();if(!crypto.timingSafeEqual(candidate,classHash)){failure(res,401,'CLASS_CODE_REQUIRED','请重新打开老师发来的完整课堂链接。','Please reopen the full classroom link supplied by your teacher.');return}}
    if(quotaUntil>Date.now()){failure(res,429,'QUOTA_EXHAUSTED','语音额度暂不可用，请改用文字回答并告知老师。','Voice allowance unavailable. Please type your reply and tell your teacher.');return}
    if(!rateOK(req)){failure(res,429,'RATE_LIMIT','请求比较频繁，请稍等一分钟再试。','Too many requests. Please wait a minute.',{'Retry-After':'60'});return}
    if(queue.length+uploads>=MAX_QUEUE){failure(res,429,'BUSY','同学们正在集中作答，请稍等几秒后重试。','Many students are answering. Please retry in a few seconds.',{'Retry-After':'5'});return}

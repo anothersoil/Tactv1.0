@@ -682,9 +682,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-added]');i
 
 let voiceBusy=false,voiceTicket=0,voiceStream=null,voiceRecorder=null,voiceTimer=null,voiceAbort=null;
 let voiceState='idle',voiceMessage='',voiceContext=null,voiceRetry=null,classCode='',needsClassCode=false;
+// Classroom links carry only the shared classroom credential, never cloud API keys.
+// Consume the URL fragment before first render; retain access across reloads in this tab.
+const classroomAccessKey='tact-classroom-access-v1';
+function validClassroomAccess(value){return typeof value==='string'&&/^[\x20-\x7e]{1,128}$/.test(value)&&value.trim()===value}
+function setClassroomAccess(value){
+ classCode=validClassroomAccess(value)?value:'';
+ try{if(classCode)window.sessionStorage.setItem(classroomAccessKey,classCode);else window.sessionStorage.removeItem(classroomAccessKey)}catch{}
+}
+function consumeClassroomLink(){
+ if(!location.hash.startsWith('#join='))return false;
+ let value='';try{value=decodeURIComponent(location.hash.slice(6))}catch{}
+ setClassroomAccess(value);
+ window.history.replaceState(null,'',location.pathname+location.search+'#entry');
+ return true;
+}
+try{const saved=window.sessionStorage.getItem(classroomAccessKey);if(validClassroomAccess(saved))classCode=saved}catch{}
+consumeClassroomLink();
 // The page and speech API share the classroom HTTPS origin. No student model download.
 function speechBox(){
- return '<section class="voice-panel"><p>'+bi('点击开始录音，说一句中文，再点结束。核对识别文字后，发送查看解析。','Record a Chinese reply, then stop. Check the transcript and send it for feedback.')+'</p>'+(needsClassCode?'<label for="class-code">'+bi('课堂口令（向老师获取）','Class code (ask your teacher)')+'</label><input id="class-code" type="password" autocomplete="off" maxlength="128" value="'+esc(classCode)+'" '+(voiceBusy?'disabled':'')+'>':'')+'<button type="button" class="secondary" data-voice="record" '+(voiceState==='transcribing'||voiceState==='requesting'?'disabled':'')+'>'+bi(voiceState==='recording'?'■ 结束录音，转成文字':'🎙 开始录音（最多30秒）',voiceState==='recording'?'■ Stop and transcribe':'🎙 Start recording (up to 30 seconds)')+'</button><label>'+bi('或选择一段录音','Or choose an audio recording')+'<input type="file" id="transcribe-file" accept="audio/*" '+(voiceBusy?'disabled':'')+'></label><p id="voice-status" class="voice-status '+(voiceBusy?'voice-live':'')+'" role="status" aria-live="polite">'+esc(voiceMessage||'准备好后开始。 Ready when you are.')+'</p>'+(voiceBusy?'<button type="button" class="textbtn" data-voice="cancel">'+bi('取消','Cancel')+'</button>':'')+(voiceRetry&&!voiceBusy?'<button type="button" class="secondary" data-voice="retry">'+bi('重试这段录音','Retry this recording')+'</button>':'')+'<p class="small">'+bi('录音会经课堂服务发送给语音识别服务。本应用不保存录音；解析针对文字内容，不评价发音。','Audio is sent through the classroom server to its speech recognition service. This app does not save recordings. Feedback covers text, not pronunciation.')+'</p></section>';
+ return '<section class="voice-panel"><p>'+bi('点击开始录音，说一句中文，再点结束。核对识别文字后，发送查看解析。','Record a Chinese reply, then stop. Check the transcript and send it for feedback.')+'</p>'+'<button type="button" class="secondary" data-voice="record" '+(voiceState==='transcribing'||voiceState==='requesting'?'disabled':'')+'>'+bi(voiceState==='recording'?'■ 结束录音，转成文字':'🎙 开始录音（最多30秒）',voiceState==='recording'?'■ Stop and transcribe':'🎙 Start recording (up to 30 seconds)')+'</button><label>'+bi('或选择一段录音','Or choose an audio recording')+'<input type="file" id="transcribe-file" accept="audio/*" '+(voiceBusy?'disabled':'')+'></label><p id="voice-status" class="voice-status '+(voiceBusy?'voice-live':'')+'" role="status" aria-live="polite">'+esc(voiceMessage||'准备好后开始。 Ready when you are.')+'</p>'+(voiceBusy?'<button type="button" class="textbtn" data-voice="cancel">'+bi('取消','Cancel')+'</button>':'')+(voiceRetry&&!voiceBusy?'<button type="button" class="secondary" data-voice="retry">'+bi('重试这段录音','Retry this recording')+'</button>':'')+'<p class="small">'+bi('录音会经课堂服务发送给语音识别服务。本应用不保存录音；解析针对文字内容，不评价发音。','Audio is sent through the classroom server to its speech recognition service. This app does not save recordings. Feedback covers text, not pronunciation.')+'</p></section>';
 }
 function voiceStatus(state,message){voiceState=state;voiceMessage=message;render()}
 function releaseMic(){clearTimeout(voiceTimer);voiceRecorder?.node?.disconnect();voiceRecorder?.source?.disconnect();voiceRecorder=null;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;const ctx=voiceContext;voiceContext=null;if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})}
@@ -705,7 +722,7 @@ async function checkClassroom(ticket){
  if(data.app!=='tact-v07')throw Error('课堂语音服务需要更新，请告知老师。 Please ask your teacher to update the speech service.');
  needsClassCode=!!data.requiresClassCode;
  if(!response.ok||!data.ready)throw Error('课堂语音服务正在启动，请稍后重试。 The classroom speech service is starting. Please retry shortly.');
- if(needsClassCode&&!classCode)throw Error('请输入老师提供的课堂口令，然后再开始。 Enter your teacher’s class code, then try again.');
+ if(needsClassCode&&!classCode)throw Error('请重新打开老师发来的完整课堂链接，再开始录音；也可以先用文字回答。 Open your teacher’s full classroom link to record, or type your reply for now.');
  return true;
 }
 async function pcmFromBuffer(buffer){
@@ -725,7 +742,7 @@ async function sendRecording(recording,ticket){
   const response=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/octet-stream',...(classCode?{'X-Class-Code':classCode}:{})},body:recording.pcm,signal:controller.signal});
   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('课堂语音服务暂时不可用，请稍后重试。 Speech service unavailable. Please retry shortly.');
   const data=await response.json();if(ticket!==voiceTicket)return;
-  if(response.status===401)needsClassCode=true;
+  if(response.status===401){needsClassCode=true;setClassroomAccess('');voiceRetry=null;throw Error('课堂链接已失效，请向老师获取新的完整链接；也可以先用文字回答。 This classroom link is no longer valid. Ask your teacher for a new link, or type your reply.');}
   if(!response.ok){if(response.status===422)voiceRetry=null;throw Error([data.error,data.error_en].filter(Boolean).join(' ')||'识别失败，请重试。 Transcription failed. Please retry.')}
   if(page()!==recording.route||activeUnit()?.turn!==recording.index)return;
   const transcript=String(data.text||'').replace(/<\|[^|]*\|>/g,'').trim();if(!transcript){voiceRetry=null;throw Error('没有识别到文字，请再说一句。 No words recognised. Please record again.')}
@@ -771,11 +788,15 @@ async function transcribeAudio(blob,ticket,route,index,original){
  }catch(e){if(ticket===voiceTicket){voiceBusy=false;voiceStatus('idle',voiceError(e))}}finally{if(ctx)await ctx.close().catch(()=>{});if(ticket===voiceTicket)voiceBusy=false}
 }
 function startDictation(){recordLocal()}
-document.addEventListener('input',e=>{if(e.target.id==='class-code')classCode=e.target.value.trim();if(e.target.id==='unit-input')voiceRetry=null});
+document.addEventListener('input',e=>{if(e.target.id==='unit-input')voiceRetry=null});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-voice]');if(!b)return;if(b.dataset.voice==='record')recordLocal();else if(b.dataset.voice==='retry'&&voiceRetry){const retry=voiceRetry;if(page()===retry.route&&activeUnit()?.turn===retry.index&&!voiceBusy)sendRecording(retry,voiceTicket)}else{endDictation();voiceStatus('idle','已取消，可以重新录音。 Cancelled. You can record again.')}});
 document.addEventListener('change',async e=>{if(e.target.id!=='transcribe-file'||!e.target.files[0]||voiceBusy)return;const a=activeUnit();if(!a)return;const file=e.target.files[0];endDictation();await transcribeAudio(file,voiceTicket,page(),a.turn,a.s.drafts[a.turn])});
 window.addEventListener('hashchange',()=>{endDictation();voiceMessage=''});
 window.addEventListener('pagehide',()=>endDictation());
+
+// Every render consumes a new classroom link before route fallback can replace it.
+const renderClassroomPage=render;
+render=function(){if(consumeClassroomLink()){endDictation();voiceMessage=''}renderClassroomPage()};
 
 render();
 </script></body></html>

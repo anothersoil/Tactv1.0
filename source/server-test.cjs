@@ -8,6 +8,8 @@ async function request(body=pcm,headers={},method='POST',url='/api/transcribe'){
 (async()=>{app.start();await wait(50);
  assert.equal((await request(undefined,{},'GET','/api/health')).status,200);
  assert.equal((await request(pcm,{'X-Class-Code':'wrong'})).status,401);
+ assert.equal((await request(pcm,{'X-Class-Code':''})).status,401);
+ assert.equal(workers[0].calls||0,0,'missing and invalid access never invoke recognition');
  assert.equal((await request(pcm,{Origin:'https://other.example'})).status,403);
  const preflight=await request(undefined,{},'OPTIONS');assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),'https://class.example');
  assert.equal((await request(pcm,{'Content-Type':'audio/wav'})).status,415);
