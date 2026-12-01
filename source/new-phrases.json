@@ -1,0 +1,450 @@
+[
+  [
+    "星期天下午三点，一起喝咖啡吗？",
+    "Xīngqītiān xiàwǔ sān diǎn, yìqǐ hē kāfēi ma?",
+    "Coffee on Sunday at three?"
+  ],
+  [
+    "三点可以，我们在哪家咖啡店见？",
+    "Sān diǎn kěyǐ, wǒmen zài nǎ jiā kāfēidiàn jiàn?",
+    "Three works. Which café shall we meet at?"
+  ],
+  [
+    "在学校门口的咖啡店见，可以吗？",
+    "Zài xuéxiào ménkǒu de kāfēidiàn jiàn, kěyǐ ma?",
+    "At the café by the school entrance. Does that work?"
+  ],
+  [
+    "好，周日三点见！",
+    "Hǎo, zhōurì sān diǎn jiàn!",
+    "Great, see you at three on Sunday!"
+  ],
+  [
+    "你到了怎么联系我？",
+    "Nǐ dào le zěnme liánxì wǒ?",
+    "How will you contact me when you arrive?"
+  ],
+  [
+    "我到了给你发消息。",
+    "Wǒ dào le gěi nǐ fā xiāoxi.",
+    "I'll message you when I arrive."
+  ],
+  [
+    "周四一起喝茶吗？",
+    "Zhōusì yìqǐ hē chá ma?",
+    "Tea on Thursday?"
+  ],
+  [
+    "周四去不了，周六可以吗？",
+    "Zhōusì qù bù liǎo, zhōuliù kěyǐ ma?",
+    "I can't do Thursday. How about Saturday?"
+  ],
+  [
+    "那你下次想几点见？",
+    "Nà nǐ xià cì xiǎng jǐ diǎn jiàn?",
+    "What time would suit you next time?"
+  ],
+  [
+    "下午两点怎么样？",
+    "Xiàwǔ liǎng diǎn zěnmeyàng?",
+    "How about two in the afternoon?"
+  ],
+  [
+    "那就在茶馆门口见，好吗？",
+    "Nà jiù zài cháguǎn ménkǒu jiàn, hǎo ma?",
+    "Shall we meet at the teahouse entrance?"
+  ],
+  [
+    "好，在茶馆门口见。",
+    "Hǎo, zài cháguǎn ménkǒu jiàn.",
+    "Great, see you at the teahouse entrance."
+  ],
+  [
+    "下次一起去书店吧。",
+    "Xià cì yìqǐ qù shūdiàn ba.",
+    "Let's go to a bookshop sometime."
+  ],
+  [
+    "好呀，你周末有空吗？",
+    "Hǎo ya, nǐ zhōumò yǒu kòng ma?",
+    "Sounds good. Are you free at the weekend?"
+  ],
+  [
+    "我得看看时间，明天告诉你。",
+    "Wǒ děi kànkan shíjiān, míngtiān gàosu nǐ.",
+    "I'll check and let you know tomorrow."
+  ],
+  [
+    "好，明天再说。",
+    "Hǎo, míngtiān zài shuō.",
+    "Sure, let's talk tomorrow."
+  ],
+  [
+    "那我先走啦，回头聊。",
+    "Nà wǒ xiān zǒu la, huítóu liáo.",
+    "I am heading off. Talk later."
+  ],
+  [
+    "好，回头聊！",
+    "Hǎo, huítóu liáo!",
+    "Okay, talk later!"
+  ],
+  [
+    "你拍的照片真好看！",
+    "Nǐ pāi de zhàopiàn zhēn hǎokàn!",
+    "That's a lovely photo you took!"
+  ],
+  [
+    "谢谢，我也喜欢这张。",
+    "Xièxie, wǒ yě xǐhuan zhè zhāng.",
+    "Thanks, I like this one too."
+  ],
+  [
+    "这是在哪儿拍的？",
+    "Zhè shì zài nǎr pāi de?",
+    "Where did you take it?"
+  ],
+  [
+    "在学校附近的公园。",
+    "Zài xuéxiào fùjìn de gōngyuán.",
+    "In the park near school."
+  ],
+  [
+    "你为什么喜欢这张照片？",
+    "Nǐ wèishénme xǐhuan zhè zhāng zhàopiàn?",
+    "Why do you like this photo?"
+  ],
+  [
+    "因为这里的风景很漂亮。",
+    "Yīnwèi zhèlǐ de fēngjǐng hěn piàoliang.",
+    "Because the scenery here is beautiful."
+  ],
+  [
+    "你唱歌真好听！",
+    "Nǐ chànggē zhēn hǎotīng!",
+    "You sing beautifully!"
+  ],
+  [
+    "谢谢，这首我练了很久。",
+    "Xièxie, zhè shǒu wǒ liàn le hěn jiǔ.",
+    "Thank you. I've practised this song for a long time."
+  ],
+  [
+    "你还想学什么歌？",
+    "Nǐ hái xiǎng xué shénme gē?",
+    "What kind of song would you like to learn next?"
+  ],
+  [
+    "我想学一首中文歌。",
+    "Wǒ xiǎng xué yì shǒu Zhōngwén gē.",
+    "I'd like to learn a Chinese song."
+  ],
+  [
+    "你平时怎么练歌？",
+    "Nǐ píngshí zěnme liàn gē?",
+    "How do you usually practise singing?"
+  ],
+  [
+    "我先听原唱，再跟着唱。",
+    "Wǒ xiān tīng yuánchàng, zài gēnzhe chàng.",
+    "I listen to the original singer, then sing along."
+  ],
+  [
+    "你的短片拍得真好！",
+    "Nǐ de duǎnpiàn pāi de zhēn hǎo!",
+    "Your short film is great!"
+  ],
+  [
+    "谢谢，是我们小组一起拍的。",
+    "Xièxie, shì wǒmen xiǎozǔ yìqǐ pāi de.",
+    "Thanks. Our group filmed it together."
+  ],
+  [
+    "你负责哪一部分？",
+    "Nǐ fùzé nǎ yí bùfen?",
+    "What part did you work on?"
+  ],
+  [
+    "我负责拍照，小林负责音乐。",
+    "Wǒ fùzé pāizhào, Xiǎolín fùzé yīnyuè.",
+    "I took the photos and Xiaolin handled the music."
+  ],
+  [
+    "那小林负责什么？",
+    "Nà Xiǎolín fùzé shénme?",
+    "What did Xiaolin work on?"
+  ],
+  [
+    "小林负责音乐。",
+    "Xiǎolín fùzé yīnyuè.",
+    "Xiaolin handled the music."
+  ],
+  [
+    "好久没见啦，最近好吗？",
+    "Hǎojiǔ méi jiàn la, zuìjìn hǎo ma?",
+    "Haven't seen you for ages! How are you?"
+  ],
+  [
+    "挺好的，最近在学中文。你呢？",
+    "Tǐng hǎo de, zuìjìn zài xué Zhōngwén. Nǐ ne?",
+    "Good. I'm learning Chinese these days. You?"
+  ],
+  [
+    "我也挺好。你最近在忙什么？",
+    "Wǒ yě tǐng hǎo. Nǐ zuìjìn zài máng shénme?",
+    "I'm good too. What's keeping you busy?"
+  ],
+  [
+    "最近在准备考试。",
+    "Zuìjìn zài zhǔnbèi kǎoshì.",
+    "I'm preparing for an exam."
+  ],
+  [
+    "加油，祝你一切顺利！",
+    "Jiāyóu, zhù nǐ yíqiè shùnlì!",
+    "Keep going! I hope everything goes well!"
+  ],
+  [
+    "谢谢你的鼓励！",
+    "Xièxie nǐ de gǔlì!",
+    "Thanks for your encouragement!"
+  ],
+  [
+    "我最近开始跑步了。",
+    "Wǒ zuìjìn kāishǐ pǎobù le.",
+    "I've started running recently."
+  ],
+  [
+    "真不错！你一般在哪里跑？",
+    "Zhēn búcuò! Nǐ yìbān zài nǎlǐ pǎo?",
+    "Nice! Where do you usually run?"
+  ],
+  [
+    "我常去公园。你喜欢什么运动？",
+    "Wǒ cháng qù gōngyuán. Nǐ xǐhuan shénme yùndòng?",
+    "I often go to the park. What sports do you like?"
+  ],
+  [
+    "我喜欢打球。",
+    "Wǒ xǐhuan dǎ qiú.",
+    "I like playing ball games."
+  ],
+  [
+    "周末一起运动吗？",
+    "Zhōumò yìqǐ yùndòng ma?",
+    "Shall we exercise together this weekend?"
+  ],
+  [
+    "好呀，周末一起去！",
+    "Hǎo ya, zhōumò yìqǐ qù!",
+    "Sure, let us go together this weekend!"
+  ],
+  [
+    "再喝杯茶吗？",
+    "Zài hē bēi chá ma?",
+    "Another cup of tea?"
+  ],
+  [
+    "谢谢，我得回家了。",
+    "Xièxie, wǒ děi huí jiā le.",
+    "Thanks, I need to head home."
+  ],
+  [
+    "好，下次见！",
+    "Hǎo, xià cì jiàn!",
+    "Okay, see you next time!"
+  ],
+  [
+    "再见，今天聊得很开心。",
+    "Zàijiàn, jīntiān liáo de hěn kāixīn.",
+    "Bye, it was lovely talking today."
+  ],
+  [
+    "路上注意安全！",
+    "Lùshang zhùyì ānquán!",
+    "Take care on your way home!"
+  ],
+  [
+    "谢谢，我会注意安全。",
+    "Xièxie, wǒ huì zhùyì ānquán.",
+    "Thank you, I will take care."
+  ],
+  [
+    "下雨了，你没带伞吗？",
+    "Xià yǔ le, nǐ méi dài sǎn ma?",
+    "It's raining. Did you forget your umbrella?"
+  ],
+  [
+    "是啊，你的备用伞可以借我吗？",
+    "Shì a, nǐ de bèiyòng sǎn kěyǐ jiè wǒ ma?",
+    "Yes. Could I borrow your spare umbrella?"
+  ],
+  [
+    "可以，你什么时候还？",
+    "Kěyǐ, nǐ shénme shíhou huán?",
+    "Sure. When can you return it?"
+  ],
+  [
+    "明天上课时还你，谢谢！",
+    "Míngtiān shàngkè shí huán nǐ, xièxie!",
+    "I'll return it in class tomorrow. Thanks!"
+  ],
+  [
+    "到时候在教室门口给我吧。",
+    "Dào shíhou zài jiàoshì ménkǒu gěi wǒ ba.",
+    "Give it back at the classroom door then."
+  ],
+  [
+    "好的，在教室门口还你。",
+    "Hǎo de, zài jiàoshì ménkǒu huán nǐ.",
+    "Okay, I will return it at the classroom door."
+  ],
+  [
+    "这个词，你会用了吗？",
+    "Zhège cí, nǐ huì yòng le ma?",
+    "Can you use this word now?"
+  ],
+  [
+    "还不太会，可以举个例子吗？",
+    "Hái bú tài huì, kěyǐ jǔ ge lìzi ma?",
+    "Not quite. Could you give an example?"
+  ],
+  [
+    "可以，你想听哪种例子？",
+    "Kěyǐ, nǐ xiǎng tīng nǎ zhǒng lìzi?",
+    "Sure. What kind of example would help?"
+  ],
+  [
+    "我想听一个日常生活的例子。",
+    "Wǒ xiǎng tīng yí ge rìcháng shēnghuó de lìzi.",
+    "I'd like an everyday example."
+  ],
+  [
+    "比如，“你现在方便吗？”可以问对方现在有没有时间。这样说，你明白了吗？",
+    "Bǐrú, “Nǐ xiànzài fāngbiàn ma?” kěyǐ wèn duìfāng xiànzài yǒu méiyǒu shíjiān. Zhèyàng shuō, nǐ míngbai le ma?",
+    "For example, “Is now convenient?” can ask whether someone has time now. Does that make sense?"
+  ],
+  [
+    "明白了，谢谢老师。",
+    "Míngbai le, xièxie lǎoshī.",
+    "I understand now. Thank you, teacher."
+  ],
+  [
+    "抱歉，我现在看不了你的作业。",
+    "Bàoqiàn, wǒ xiànzài kàn bù liǎo nǐ de zuòyè.",
+    "Sorry, I can't look at your homework now."
+  ],
+  [
+    "没关系，你明天有空吗？",
+    "Méi guānxi, nǐ míngtiān yǒu kòng ma?",
+    "No problem. Would tomorrow work?"
+  ],
+  [
+    "明天下午我有空。",
+    "Míngtiān xiàwǔ wǒ yǒu kòng.",
+    "I'm free tomorrow afternoon."
+  ],
+  [
+    "好，谢谢你，明天下午见。",
+    "Hǎo, xièxie nǐ, míngtiān xiàwǔ jiàn.",
+    "Great, thank you. See you tomorrow afternoon."
+  ],
+  [
+    "你先把题目发给我看看吧。",
+    "Nǐ xiān bǎ tímù fā gěi wǒ kànkan ba.",
+    "Send me the question first so I can look at it."
+  ],
+  [
+    "我拍照发给你。",
+    "Wǒ pāizhào fā gěi nǐ.",
+    "I will send you a photo."
+  ],
+  [
+    "你也在这里等车吗？",
+    "Nǐ yě zài zhèlǐ děng chē ma?",
+    "Are you waiting here too?"
+  ],
+  [
+    "不好意思，我想过去。",
+    "Bù hǎoyìsi, wǒ xiǎng guòqu.",
+    "Excuse me, I need to get through."
+  ],
+  [
+    "好的，我让一下。",
+    "Hǎo de, wǒ ràng yíxià.",
+    "Sure, I'll move."
+  ],
+  [
+    "谢谢你。",
+    "Xièxie nǐ.",
+    "Thank you."
+  ],
+  [
+    "小心台阶。",
+    "Xiǎoxīn táijiē.",
+    "Watch the step."
+  ],
+  [
+    "好的，谢谢提醒。",
+    "Hǎo de, xièxie tíxǐng.",
+    "Okay, thanks for the reminder."
+  ],
+  [
+    "电影快开始了，你什么时候到？",
+    "Diànyǐng kuài kāishǐ le, nǐ shénme shíhou dào?",
+    "The film is about to start. When will you get here?"
+  ],
+  [
+    "不好意思，我还要五分钟。你先进去吧。",
+    "Bù hǎoyìsi, wǒ hái yào wǔ fēnzhōng. Nǐ xiān jìnqu ba.",
+    "Sorry, I need five more minutes. Go in first."
+  ],
+  [
+    "那你到了怎么找我？",
+    "Nà nǐ dào le zěnme zhǎo wǒ?",
+    "How will you find me when you arrive?"
+  ],
+  [
+    "好，我把座位号发给你。",
+    "Hǎo, wǒ bǎ zuòwèi hào fā gěi nǐ.",
+    "Okay, I will send you my seat number."
+  ],
+  [
+    "好，谢谢，我按座位号找你。",
+    "Hǎo, xièxie, wǒ àn zuòwèi hào zhǎo nǐ.",
+    "Okay, thanks. I will find you by the seat number."
+  ],
+  [
+    "对不起，我忘了带你的笔记。",
+    "Duìbuqǐ, wǒ wàng le dài nǐ de bǐjì.",
+    "Sorry, I forgot to bring your notes."
+  ],
+  [
+    "我今天要复习，可以拍照发给我吗？",
+    "Wǒ jīntiān yào fùxí, kěyǐ pāizhào fā gěi wǒ ma?",
+    "I need to revise today. Could you send me photos?"
+  ],
+  [
+    "你想什么时候拿到？",
+    "Nǐ xiǎng shénme shíhou nádào?",
+    "When would you like them?"
+  ],
+  [
+    "今天下午可以吗？",
+    "Jīntiān xiàwǔ kěyǐ ma?",
+    "Would this afternoon work?"
+  ],
+  [
+    "好，我先拍照发给你。",
+    "Hǎo, wǒ xiān pāizhào fā gěi nǐ.",
+    "Okay, I will send you photos first."
+  ],
+  [
+    "好，谢谢你帮忙。",
+    "Hǎo, xièxie nǐ bāngmáng.",
+    "Okay, thanks for helping."
+  ],
+  [
+    "恭喜你，完成这一课！你又进步了一点点。继续加油！"
+  ]
+]

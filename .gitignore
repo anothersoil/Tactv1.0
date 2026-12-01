@@ -1,0 +1,10 @@
+/node_modules/
+/models/
+/runtime/
+/checks/
+*.zip
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store

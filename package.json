@@ -1,0 +1,7 @@
+{
+  "name": "tact-yanyi",
+  "version": "0.6.0",
+  "private": true,
+  "scripts": {"start": "node server.cjs", "build": "node source/build.cjs", "test": "node source/qa.cjs"},
+  "dependencies": {"sherpa-onnx-node": "2.0.3"}
+}
