@@ -16,3 +16,5 @@ button:disabled{cursor:wait;opacity:.6}button:focus-visible,a:focus-visible,summ
 @keyframes celebrate{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.celebration-face{animation:none}}
 @media(max-width:420px){.dialogue-guide{padding:16px}.dialogue .bubble{margin-right:20px}.dialogue .bubble.mine{margin-left:20px}.celebration h2{font-size:25px}.lesson-stars{gap:22px}}
+
+.email-account,#email-status,#app:has(#verify-email-form)>p,#app:has(#emailform)>p{overflow-wrap:anywhere}

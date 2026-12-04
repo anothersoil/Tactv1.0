@@ -11,7 +11,9 @@
     "test:browser": "node source/browser-test.cjs",
     "test:load": "node source/load-test.cjs",
     "test:cloud": "node source/cloud-test.cjs",
-    "test:cloud-smoke": "node source/cloud-smoke.cjs"
+    "test:cloud-smoke": "node source/cloud-smoke.cjs",
+    "test:email": "node source/email-test.cjs",
+    "test:email-browser": "node source/email-browser-test.cjs"
   },
   "dependencies": {
     "tencentcloud-sdk-nodejs-asr": "4.1.355"

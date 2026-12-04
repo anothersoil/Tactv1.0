@@ -2,7 +2,7 @@
 
 5个主题、15节课的中文情境练习。设计为学生打开课堂HTTPS链接即可录音、核对文字并获取三维反馈，无需下载Windows包或语音模型。
 
-**当前状态：Render免费服务已首次部署成功；腾讯云真实录音仍待验证。最新的免填口令更新需部署后使用。** 最新代码在 `classroom-voice-v07` 分支，GitHub Pages仍是旧版静态页面，不能作为新版语音课堂入口。
+**当前状态：Render课堂语音已由老师在线试录确认成功。真实邮箱验证码代码已完成本地与浏览器测试；仍需配置Brevo发件账号、部署并实际收信验收。** 最新代码在 `classroom-voice-v07` 分支，GitHub Pages仍是旧版静态页面，不能作为新版语音课堂入口。
 
 ## V0.7 修改内容
 
@@ -11,6 +11,9 @@
 3. **学生免填口令。** 老师分享带课堂凭据的专属链接，学生打开即可录音；移除口令输入框，同一标签页刷新仍可继续使用。云语音仍要求老师在服务端配置 `CLASS_CODE`，由链接自动完成校验；上传、等待队列和请求频率有限制。免费额度不足时明确提示改用文字，不把服务故障解释为学生答错。
 4. **网页更轻。** 首页由约27MB缩小至约0.3MB，朗读音频按点击加载，支持缓存。
 5. **免费额度部署。** 默认 `render.yaml` 使用Render Free实例与 `Dockerfile.cloud`，已移除原25美元/月默认部署。教师逐步配置见[DEPLOY.md](DEPLOY.md)。
+6. **真实邮箱验证码登录。** 替换固定演示码，由服务器生成六位一次性验证码，通过Brevo HTTPS API发送；支持10分钟有效期、60秒重发间隔、5次输错限制、刷新继续验证、24小时登录Cookie和退出登录。访客体验保留，语音仍通过完整课堂链接使用。配置见[EMAIL_SETUP.md](EMAIL_SETUP.md)。
+
+邮箱登录目前用于邮箱验证，不包含用户数据库或云端学习记录同步，学习记录仍保存在当前浏览器。未配置发信服务时会明确提示，不会假装邮件已发送。
 
 ## 预算：先尽量免费试课
 
@@ -20,12 +23,13 @@
 
 ## 已完成与待完成验证
 
+- 邮箱API与浏览器检查通过，覆盖生成、发送接口传参、错误/过期验证码、一次性消费、刷新、重发、退出、限流和服务商失败；测试使用替代投递，尚未实际发送邮件。
 - 本地课程检查通过：15课、30个听力答案分支、45轮回答、15个有声完成页。
 - Windows Chrome + 测试中文麦克风 + 本地SenseVoice全流程通过，含链接自动授权、刷新后继续录音、缺失/失效/格式错误的链接提示、录音导入、上传失败重试、无服务提示、取消和学习记录。
 - API检查通过：来源校验、课堂口令、上传限制、静音拒绝、队列满载、识别进程崩溃和超时恢复。
 - 云版干净安装验证通过：不安装本地识别引擎、不下载模型，加载官方SDK后进程启动内存约77MiB。
-- 腾讯云适配器使用官方SDK；已用模拟接口检查音频传参、额度/权限/网络失败处理，不自动重试。**还没有进行腾讯云真实识别，不能把模拟结果当成识别成功。**
-- Linux Docker检查配置已提交，但目前未取得GitHub Actions运行结果。首次Render部署已显示成功；新版还需线上录音验收、实际手机浏览器、中国大陆/海外网络与外国学习者口音测试。
+- 腾讯云适配器使用官方SDK；已用模拟接口检查音频传参、额度/权限/网络失败处理，不自动重试。**老师已在实际Render课堂中确认语音录入成功；模拟测试继续用于检查异常分支。**
+- Linux Docker检查配置已提交，但目前未取得GitHub Actions运行结果。Render语音已由老师试录确认；仍需扩大实际手机浏览器、中国大陆/海外网络与外国学习者口音测试。
 
 学生链接形如 `https://你的课堂域名/#join=课堂凭据`。页面读取后立即从地址栏移除凭据，只在当前标签页的会话存储中保留；此凭据不是腾讯云密钥。持有完整链接的人可以使用本班语音额度，请只发给本班。老师修改 `CLASS_CODE` 并重新部署后，旧链接失效，需重新分享。详见[学生使用说明](DEPLOY.md#学生使用与数据说明)。
 
@@ -35,12 +39,16 @@
 
 需要Node.js 24。云版依赖安装：`npm ci --omit=optional --ignore-scripts`。然后 `npm run build`、`npm test`。配置秘密环境变量和 `ASR_PROVIDER=tencent` 后 `npm start`，具体步骤见[DEPLOY.md](DEPLOY.md)。
 
+- `npm run test:email`：验证码服务、Cookie和限流，不发真实邮件。
+- `npm run test:email-browser`：Windows Chrome邮箱登录流程，替代邮件投递。
 - `npm run test:cloud`：云识别SDK与模拟异常处理，不调用收费接口。
 - `npm run test:server`：课堂API、队列和故障恢复。
 - `npm run test:browser`：Windows Chrome麦克风端到端，需要本地识别依赖及模型。
 - `npm run test:load`：本地SenseVoice负载测试，不代表腾讯云或免费托管性能。
 
-主要文件：`source/voice.js`录音交互；`recorder-worklet.js`麦克风采集；`server.cjs`课堂接口；`tencent-asr.cjs`及 `cloud-speech-worker.cjs`云识别；`source/practice.js`课程要求；`source/revision.js`反馈和完成页。构建生成 `index.html` 与 `assets/audio/`。
+邮箱配置还需要服务端的 `BREVO_API_KEY`、`EMAIL_FROM`、`AUTH_SESSION_SECRET`，不要把密钥放进代码或学生链接。Brevo免费试用额度与无域名发信限制见[邮箱配置说明](EMAIL_SETUP.md)。
+
+主要文件：`email-auth.cjs`验证码与登录会话；`mail-provider.cjs`发信接口；`source/email.js`邮箱页面；`source/voice.js`录音交互；`recorder-worklet.js`麦克风采集；`server.cjs`课堂接口；`tencent-asr.cjs`及 `cloud-speech-worker.cjs`云识别；`source/practice.js`课程要求；`source/revision.js`反馈和完成页。构建生成 `index.html` 与 `assets/audio/`。
 
 SDK：[腾讯云官方Node.js SDK](https://github.com/TencentCloud/tencentcloud-sdk-nodejs)，ASR包4.1.355；可选本地引擎：[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)，模型下载与校验脚本在 `scripts/fetch-model.cjs`。依赖、模型和密钥均不提交到GitHub。
 

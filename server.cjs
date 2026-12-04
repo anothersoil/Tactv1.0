@@ -1,5 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {Worker}=require('node:worker_threads');
+const {createEmailAuth}=require('./email-auth.cjs');
 const ROOT=__dirname,MAX_BYTES=16000*2*30,MAX_QUEUE=20;
 function createClassroomServer(options={}){
  const env=options.env||process.env,port=Number(env.PORT||env.TACT_PORT||8766),host=env.HOST||(env.PORT?'0.0.0.0':'127.0.0.1');
@@ -46,12 +47,14 @@ function createClassroomServer(options={}){
  }
  function rateKey(req){if(env.TRUST_PROXY==='1'){const forwarded=String(req.headers['x-forwarded-for']||'').split(',').map(s=>s.trim()).filter(Boolean);if(forwarded.length)return forwarded.at(-1)}return req.socket.remoteAddress||'unknown'}
  function rateOK(req){const key=rateKey(req),now=Date.now();let row=rates.get(key);if(!row||now-row.start>60000){row={start:now,count:0};rates.set(key,row)}if(rates.size>5000){for(const [k,r]of rates)if(now-r.start>60000)rates.delete(k);if(rates.size>5000)return false}return ++row.count<=Number(env.REQUESTS_PER_IP_MINUTE||240)}
+ const emailAuth=createEmailAuth({env,rateKey,...options.emailAuth});
  const server=http.createServer((req,res)=>{
   let url;try{url=new URL(req.url,'http://localhost')}catch{res.writeHead(400);res.end();return}
   if(url.pathname.startsWith('/api/')){
    if(!allowed(req,res))return;
    if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Class-Code','Access-Control-Max-Age':'600'});res.end();return}
   }
+  if(url.pathname.startsWith('/api/auth/')){void emailAuth.handle(req,res,url.pathname);return}
   if(req.method==='GET'&&url.pathname==='/api/health'){
    json(res,ready?200:503,{app:'tact-v07',ready,requiresClassCode:!!classHash,maxSeconds:30,queued:queue.length,capacity:MAX_QUEUE,recognition:'classroom-server',provider,storesAudio:false});return;
   }
