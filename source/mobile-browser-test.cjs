@@ -1,9 +1,12 @@
+const testStorage=require('./test-storage.cjs');
+const testProfile=testStorage.makeProfile('tact-install-test-');
 const cp=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {createClassroomServer}=require('../server.cjs');
 const base='http://127.0.0.1:8775',access='mobile-browser-only';
 class Worker extends EventEmitter{constructor(){super();setImmediate(()=>this.emit('message',{ready:true}))}postMessage(m){setImmediate(()=>this.emit('message',{id:m.id,text:'三点可以，在哪家咖啡店见？'}))}terminate(){return Promise.resolve()}}
 function createApp(){return createClassroomServer({env:{PORT:'8775',HOST:'127.0.0.1',PUBLIC_ORIGIN:base,CLASS_CODE:access},workerFactory:()=>new Worker()})}let app=createApp();
-const browser=cp.spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+fs.mkdtempSync(path.join(os.tmpdir(),'tact-install-test-'))],{windowsHide:true,stdio:['ignore','ignore','pipe','pipe','pipe']});
+const browser=cp.spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+testProfile],{windowsHide:true,stdio:['ignore','ignore','pipe','pipe','pipe']});
+browser.once('exit',()=>testStorage.removeProfile(testProfile));
 let seq=0,buf='',sid;const pending=new Map(),errors=[];
 browser.stdio[4].on('data',d=>{buf+=d.toString();let i;while((i=buf.indexOf('\0'))>=0){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(p.method+': '+m.error.message)):p.resolve(m.result)}if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)}});
 function cmd(method,params={},sessionId=sid){return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject,method});browser.stdio[3].write(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})})+'\0')})}

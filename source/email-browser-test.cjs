@@ -1,9 +1,12 @@
+const testStorage=require('./test-storage.cjs');
+const testProfile=testStorage.makeProfile('tact-email-test-');
 const cp=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {createClassroomServer}=require('../server.cjs');
 const port=8769,root=path.resolve(__dirname,'..');let deliveries=[],time=Date.now();
 class Worker extends EventEmitter{constructor(){super();setImmediate(()=>this.emit('message',{ready:true}))}terminate(){return Promise.resolve()}}
 const app=createClassroomServer({env:{PORT:String(port),HOST:'127.0.0.1',NODE_ENV:'development',PUBLIC_ORIGIN:'http://127.0.0.1:'+port,CLASS_CODE:'browser-test-code',BREVO_API_KEY:'test-mail-api-only',EMAIL_FROM:'teacher@example.test',AUTH_SESSION_SECRET:'browser-test-session-secret-at-least-32-characters'},workerFactory:()=>new Worker(),emailAuth:{now:()=>time,deliver:async(email,code)=>{deliveries.push({email,code})}}});
-const browser=cp.spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+fs.mkdtempSync(path.join(os.tmpdir(),'tact-email-test-'))],{windowsHide:true,stdio:['ignore','ignore','pipe','pipe','pipe']});
+const browser=cp.spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-pipe','--user-data-dir='+testProfile],{windowsHide:true,stdio:['ignore','ignore','pipe','pipe','pipe']});
+browser.once('exit',()=>testStorage.removeProfile(testProfile));
 let seq=0,buf='',sid;const pending=new Map(),errors=[];
 browser.stdio[4].on('data',d=>{buf+=d.toString();let i;while((i=buf.indexOf('\0'))>=0){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)}});
 function cmd(method,params={},sessionId=sid){return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});browser.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0')})}

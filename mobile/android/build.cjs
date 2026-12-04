@@ -1,6 +1,8 @@
 // Build a small signed Android APK using official SDK tools, without Gradle.
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'../..'),tools=path.join(root,'runtime/android-build');
+const buildTemp=path.join(tools,'tmp');fs.mkdirSync(buildTemp,{recursive:true});
+process.env.TEMP=buildTemp;process.env.TMP=buildTemp;process.env.TMPDIR=buildTemp;
 const jdk=process.env.TACT_JDK_HOME||path.join(tools,'jdk',fs.readdirSync(path.join(tools,'jdk')).find(n=>n.startsWith('jdk-'))||'');
 const sdk=process.env.TACT_ANDROID_SDK_HOME||path.join(tools,'sdk'),platform=path.join(sdk,'android-35/android.jar'),buildTools=path.join(sdk,'android-15');
 const java=path.join(jdk,'bin/java.exe');
