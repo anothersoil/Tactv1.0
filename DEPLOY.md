@@ -94,3 +94,7 @@ https://你的课堂域名/#join=your-random-class-code
 Node.js 24，云版安装：`npm ci --omit=optional --ignore-scripts`。运行 `npm run build`、`npm test`、`npm run test:cloud`、`npm run test:server`。设置上述环境变量及 `ASR_PROVIDER=tencent` 后运行 `npm start`。项目不自动读取 `.env`，由终端或托管平台注入环境变量。
 
 原SenseVoice模式仍可本地复现：默认 `ASR_PROVIDER=local`，`npm ci --ignore-scripts`、`npm run model:fetch`、`npm start`；其Windows Chrome端到端录音和单线程负载测试已通过。**这些本地识别结果不能替代腾讯云真实调用测试。** 免费托管使用Dockerfile.cloud，普通Dockerfile仅用于显式选择的本地模型方案。
+
+## 手机安装入口
+
+手机端已新增安装页、图标、私有启动配置与断网提示；构建会生成这些资源，Dockerfile 已包含安装接口。部署最新课堂分支后，首页和设置页出现“安装到手机”。无需新增环境变量，也无需升级套餐。安卓APK由老师单独分发，苹果端用Safari添加到主屏幕，详见 [MOBILE.md](MOBILE.md)。

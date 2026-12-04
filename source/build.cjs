@@ -31,10 +31,12 @@ function wav(i){
 const known=new Set([...Object.keys(JSON.parse(core.match(/const PRON=(.*);/)[1])),...Object.keys(JSON.parse(core.match(/const AUDIO_INDEX=(.*);/)[1])),...JSON.parse(core.match(/const WORDS=(.*);/)[1]).map(x=>x[0])]);
 const added=Object.fromEntries(rows.map((row,i)=>[row[0],i]).filter(([text])=>!known.has(text)).map(([text,i])=>[text,wav(i)]));
 const cheer=added['恭喜你，完成这一课！你又进步了一点点。继续加油！'];
-const script=core+'\n'+read('practice.js')+'\nconst ADDED_AUDIO='+JSON.stringify(added)+';\nconst CELEBRATION_AUDIO='+JSON.stringify(cheer)+';\n'+read('revision.js')+'\n'+read('voice.js')+'\n'+read('email.js')+'\nrender();\n';
+const script=core+'\n'+read('practice.js')+'\nconst ADDED_AUDIO='+JSON.stringify(added)+';\nconst CELEBRATION_AUDIO='+JSON.stringify(cheer)+';\n'+read('revision.js')+'\n'+read('voice.js')+'\n'+read('email.js')+'\n'+read('mobile.js')+'\nrender();\n';
 new vm.Script(script);
 let shell=read('shell.html').replace('V0.5','V0.7').replace('</style>',()=>read('revision.css')+'</style>');
 // Dev navigation leads to the same live course flow as the lesson menu.
 shell=shell.replace('<option value="feedback">反馈示例</option>','').replace('<option value="prep">模拟准备</option>','');
+require('./make-icons.cjs');
+for(const file of ['install.html','offline.html','service-worker.js'])fs.copyFileSync(file,path.resolve('..',file));
 fs.writeFileSync('../index.html',shell.replace('__SCRIPT__',()=>script));
 console.log('Built V0.7: '+Buffer.byteLength(script)+' script bytes; '+rows.length+' new voice clips.');
