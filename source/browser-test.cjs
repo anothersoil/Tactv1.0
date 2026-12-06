@@ -12,8 +12,8 @@ async function run(expression){const r=await cmd('Runtime.evaluate',{expression,
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(expression,ms=10000){const deadline=Date.now()+ms;while(Date.now()<deadline){if(await run(expression))return;await delay(100)}throw Error('Timed out: '+expression+'\n'+await run('document.body.innerText.slice(-1600)'))}
 async function route(value){await run('location.hash='+JSON.stringify(value));await delay(60)}
-async function screenshot(name){const shot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(shot.data,'base64'))}
-async function submit(text){await run('document.querySelector("#unit-input").value='+JSON.stringify(text)+';document.querySelector("#unit-input").dispatchEvent(new Event("input",{bubbles:true}));document.querySelector("#unit-reply").requestSubmit()')}
+async function screenshot(name){await delay(300);const shot=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(shot.data,'base64'))}
+async function submit(text){await run('document.querySelector("#unit-input").value='+JSON.stringify(text)+';document.querySelector("#unit-input").dispatchEvent(new Event("input",{bubbles:true}));document.querySelector("#unit-reply").requestSubmit()');await until("!!document.querySelector('.reply-result:not([hidden])')")}
 const deadline=setTimeout(()=>{browser.kill();server.kill();process.exit(2)},150000);
 (async()=>{
  await new Promise((resolve,reject)=>{server.stdout.on('data',d=>{if(d.toString().includes('Chinese speech recognition ready'))resolve()});server.on('exit',c=>reject(Error('Server exited '+c)))});
@@ -30,8 +30,8 @@ const deadline=setTimeout(()=>{browser.kill();server.kill();process.exit(2)},150
  assert(await run('classCode==="browser-test-code"&&!location.hash.includes("join=")&&sessionStorage.getItem(classroomAccessKey)===classCode'));
  await route('u/I01/reply');await run('document.querySelector("[data-medium=voice]").click();document.querySelector("[data-voice=record]").click()');await until("voiceState==='recording'");assert(await run('document.querySelector("#unit-input").disabled'));await delay(6000);await run('document.querySelector("[data-voice=record]").click()');await until("voiceState==='idle'&&!voiceBusy",30000);
  const transcript=await run('document.querySelector("#unit-input").value');assert(/咖啡/.test(transcript),'Real microphone path transcript: '+transcript+'; '+await run('voiceMessage'));await run("document.querySelector('.voice-panel').scrollIntoView({block:'start'})");await screenshot('02-voice-transcript');
- await run('document.querySelector("#unit-reply").requestSubmit()');assert.equal(await run('document.querySelectorAll(".dimension").length'),3);console.log('Microphone → AudioWorklet → classroom ASR → transcript → 3 feedback dimensions:',transcript);
- await run('document.querySelector("[data-edit]").click()');await submit('好呀');await run("document.querySelector('.feedback-checks').scrollIntoView({block:'start'})");await screenshot('03-targeted-feedback');assert(await run('document.querySelector(".feedback-checks .missing").textContent.includes("咖啡店")'));
+ await run('document.querySelector("#unit-reply").requestSubmit()');assert.equal(await run('document.querySelectorAll(".pragmatic-feedback").length'),1);console.log('Microphone → AudioWorklet → classroom ASR → transcript → one pragmatic feedback:',transcript);
+ await run('document.querySelector("[data-edit]").click()');await submit('好呀');await run("document.querySelector('.pragmatic-feedback').scrollIntoView({block:'start'})");await screenshot('03-targeted-feedback');assert(await run('document.querySelector(".pragmatic-feedback").textContent.includes("咖啡店")'));
  // Every lesson is exercised through real DOM events, including the third turn and completion.
  const ids=await run('Object.keys(PRACTICE)');
  for(const id of ids){
@@ -42,11 +42,11 @@ const deadline=setTimeout(()=>{browser.kill();server.kill();process.exit(2)},150
   for(let index=0;index<3;index++){
    if(index===1){await route('u/'+id+'/follow')}if(index===2){await run('document.querySelector("[data-practice=next]").click()')}
    const reference=await run('PRACTICE['+JSON.stringify(id)+'].turns['+index+'].reference[0]');await submit(reference);
-   assert.equal(await run('document.querySelectorAll(".dimension").length'),3);assert.equal(await run('document.querySelectorAll(".dialogue .mine").length'),index+1);
+   assert.equal(await run('document.querySelectorAll(".pragmatic-feedback").length'),1);assert.equal(await run('document.querySelectorAll(".dialogue .mine").length'),1);
    assert(await run('document.documentElement.scrollWidth<=390'),id+' feedback overflow');
    if(id==='C02'&&index===2){await run('window.scrollTo(0,0)');await screenshot('04-three-turn-dialogue')}
   }
-  await run('document.querySelector("[data-done]").click()');await until('!!document.querySelector(".celebration")');await delay(120);assert(await run('currentAudio&&!currentAudio.paused&&currentAudio.currentTime>0'),id+' congratulations audio');
+  await run('document.querySelector("[data-done]").click()');await until('!!document.querySelector(".celebration")');await until('currentAudio&&!currentAudio.paused&&currentAudio.currentTime>0',5000);
   if(id==='G03')await screenshot('05-lesson-complete');
  }
  // Reload keeps both completion records and drafted conversation state.
@@ -54,7 +54,7 @@ const deadline=setTimeout(()=>{browser.kill();server.kill();process.exit(2)},150
  // Upload a recording through the actual file input; it uses the same analysis path.
  await run("sessions.delete('C02');prefStore.removeItem('tact-v06-draft-C02')");await route('u/C02/reply');await run('document.querySelector("[data-medium=voice]").click()');assert(await run('classCode==="browser-test-code"&&!document.querySelector("#class-code")'),'classroom access survives reload without typing');
  const phrases=JSON.parse(fs.readFileSync(path.join(__dirname,'new-phrases.json'))),fileIndex=phrases.findIndex(x=>x[0]==='谢谢，这首我练了很久。');
- const dom=await cmd('DOM.getDocument');const input=await cmd('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'#transcribe-file'});await cmd('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[path.join(__dirname,'audio',fileIndex+'.wav')]});await until('!voiceBusy&&document.querySelector("#unit-input").value.includes("练")',20000);await run('document.querySelector("#unit-reply").requestSubmit()');assert.equal(await run('document.querySelectorAll(".dimension").length'),3);
+ const dom=await cmd('DOM.getDocument');const input=await cmd('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'#transcribe-file'});await cmd('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[path.join(__dirname,'audio',fileIndex+'.wav')]});await until('!voiceBusy&&document.querySelector("#unit-input").value.includes("练")',20000);await run('document.querySelector("#unit-reply").requestSubmit()');assert.equal(await run('document.querySelectorAll(".pragmatic-feedback").length'),1);
  // Directly entering a follow-up with no first reply shows an actionable guard.
  await run("sessions.delete('I01');prefStore.removeItem('tact-v06-draft-I01')");await route('u/I01/follow');assert(await run('document.querySelector("#app").textContent.includes("先完成第一轮")'));
  // Navigation during recording releases the microphone and discards late results.

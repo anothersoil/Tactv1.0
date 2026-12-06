@@ -17,7 +17,7 @@ for(const id of ids){
   if(!analysis.ready)failures.push({id,turn,raw,missing:analysis.requirements.filter(x=>!x.evidence).map(x=>x.label),issues:analysis.issues});
   el('#unit-input').value=raw;
   for(const f of events.submit)f({target:{id:'unit-reply'},preventDefault(){}});
-  const output=el('#app').innerHTML;assert.equal((output.match(/class="dimension"/g)||[]).length,3);assert(output.includes(raw));assert(output.includes('这一轮怎么回答'));assert.equal(s.sent[turn],raw);submitted++;
+  const output=el('#app').innerHTML;assert.equal((output.match(/class="pragmatic-feedback"/g)||[]).length,1);assert(output.includes(raw));assert(!output.includes('这一轮怎么回答'));assert(!output.includes('试着开头'));assert.equal(s.sent[turn],raw);submitted++;
  }
  run('completeLesson(activeUnit())');assert(prefs.get('tact-unit-'+id)==='done');assert(view('u/'+id+'/done').includes('恭喜你'));assert(view('history').includes(run('CATALOG.'+id+'.title[0]')));
 }
@@ -29,12 +29,12 @@ assert(run("analyzeReply('I03','好，明天书店见！',1)").issues.length);
 assert(!run("analyzeReply('H01','我不想借伞',0)").requirements[0].evidence);
 assert(run("analyzeReply('A03','明天下午',1)").issues.length);
 assert(!run("analyzeReply('A02','不好意思',0)").ready);
-assert(run("coach(CATALOG.H02,'我不有时间',0)").includes('“有”的否定'));
+assert.equal(run("analyzeReply('H02','今天太阳真好',0).status"),'uncertain');
 assert(!run("coach(CATALOG.C01,'<img src=x onerror=alert(1)>',0)").includes('<img'));
-assert(run("coach(CATALOG.C01,'<img>',0)").includes('&lt;img&gt;'));
+assert(run("coach(CATALOG.C01,'中文<img>',0)").includes('&lt;img&gt;'));
 assert(run("analyzeReply('C02','谢谢',0)").requirements[0].evidence);
-assert(run("coach(CATALOG.C02,'谢谢',0)").includes('在生活中很自然'));
+assert(run("analyzeReply('C02','谢谢',0)").ready);
 for(const topic of 'IGHCA')assert.equal((view('topic/'+topic).match(/class="route topic-link"/g)||[]).length,3);
 for(const route of ['lesson','quiz','write','prep','chat','feedback','entry','auth','welcome','home','settings','history'])assert(view(route).length>100);
 run("action('language');action('toggle')");assert(classes.get('no-english')&&classes.get('no-pinyin'));
-console.log('PASS: 15 lessons; 30 quiz branches; '+submitted+' contextual reply turns; 15 completion/history paths; missing details, conflicts, grammar, negation and HTML escaping.');
+console.log('PASS: 15 lessons; 30 quiz branches; '+submitted+' contextual reply turns; 15 completion/history paths; missing details, conflicts, uncertainty, negation and HTML escaping.');

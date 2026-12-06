@@ -1,8 +1,21 @@
 # 言宜 Tact V0.7 · 课堂语音试用版
 
-5个主题、15节课的中文情境练习。设计为学生打开课堂HTTPS链接即可录音、核对文字并获取三维反馈，无需下载Windows包或语音模型。
+5个主题、15节课的中文情境练习。设计为学生打开课堂HTTPS链接即可录音、核对文字并获取简短的语用反馈，无需下载Windows包或语音模型。
 
 **当前状态：Render课堂语音已由老师在线试录确认成功。2026-12-04，老师确认真实验证码邮件已送达；输入邮件验证码并成功进入学习页的线上验收仍待确认。本地邮箱API与浏览器流程测试已通过。** 最新代码在 `classroom-voice-v07` 分支，GitHub Pages仍是旧版静态页面，不能作为新版语音课堂入口。
+
+## 对话与语用反馈改版（2026-12-06）
+
+- **只看语用是否合适。** 移除词句、自然度、情境三栏，统一为一张“语用反馈”卡。答对时引用回答中的有效表达并说明作用；需要调整时只指出一个情境问题，给一句具体改法，不强制扩写正确的短回答。
+- **按这一轮回答分析。** 补充“在哪碰面／碰头”等近义表达，区分否定、另一个时间、尚未确认的约定和角色分工。截图中的“三点可以，我们在哪碰面？”会得到正向反馈；称赞后的“谢谢”也可成立。未能可靠识别的表达显示“还不能确定”，不直接判错，可继续练习。
+- **移除答题前提示。** 不再显示引导卡、句子开头或整段参考答案，只保留第一轮的简短情境。语音界面默认显示录音操作，导入录音和说明折叠。
+- **15课统一为轻量对话。** 当前消息以气泡出现，发送后先出现学生回答，约半秒后显示反馈；前面几轮折叠查看。修改前面的回答会清除后续轮次；切页不会弹出旧反馈，尊重系统“减少动态效果”设置。
+
+反馈仍是本地课程规则，没有新增收费大模型接口。覆盖有限，不能保证理解所有自由表达；同一语用行为可能得到同类说明，但会使用本次回答的实际依据。对话是课程预设的三轮练习，不是开放式AI聊天。
+
+验证：15课45轮参考回答、90条独立近义/冲突用例、45条不相关回答通过；动态顺序、编辑/切页、折叠历史、刷新、减少动画和390px手机布局通过。浏览器真实录音链路、15课有声完成页及邮箱登录回归通过（邮箱自动测试使用替代投递，不发送真实邮件）。真实手机尚需试用。
+
+本地项目、构建产物和测试临时文件均在 E:\cc\Tact-v07。代码推送到课堂分支后，Render需部署最新提交才能对学生生效；已安装的在线安卓客户端及苹果桌面版无需重新安装，部署后重新打开/刷新即可。
 
 ## 手机安装版（2026-12-05）
 
@@ -15,7 +28,7 @@
 ## V0.7 修改内容
 
 1. **免安装语音输入。** 使用浏览器麦克风采集与HTTPS服务转写，学生不需要安装语音包。默认部署采用腾讯云一句话识别，教师服务器也不需要下载模型；原本地SenseVoice模式保留供开发验证。
-2. **可核对后再分析。** 每段最多30秒，支持导入录音、取消、无声检测、网络失败后手动重传；识别文字可以更正，再进入原有三项反馈。页面离开时释放麦克风，过期结果不会串到别的课程。
+2. **可核对后再分析。** 每段最多30秒，支持导入录音、取消、无声检测、网络失败后手动重传；识别文字可以更正，再获得当前对话的单项语用反馈。页面离开时释放麦克风，过期结果不会串到别的课程。
 3. **学生免填口令。** 老师分享带课堂凭据的专属链接，学生打开即可录音；移除口令输入框，同一标签页刷新仍可继续使用。云语音仍要求老师在服务端配置 `CLASS_CODE`，由链接自动完成校验；上传、等待队列和请求频率有限制。免费额度不足时明确提示改用文字，不把服务故障解释为学生答错。
 4. **网页更轻。** 首页由约27MB缩小至约0.3MB，朗读音频按点击加载，支持缓存。
 5. **免费额度部署。** 默认 `render.yaml` 使用Render Free实例与 `Dockerfile.cloud`，已移除原25美元/月默认部署。教师逐步配置见[DEPLOY.md](DEPLOY.md)。
@@ -49,6 +62,8 @@
 
 需要Node.js 24。云版依赖安装：`npm ci --omit=optional --ignore-scripts`。然后 `npm run build`、`npm test`。配置秘密环境变量和 `ASR_PROVIDER=tencent` 后 `npm start`，具体步骤见[DEPLOY.md](DEPLOY.md)。
 
+- `npm run test:pragmatics`：独立学生表达、否定与冲突、未知表达回归，不调用外部服务。
+- `npm run test:conversation`：Windows Chrome动画顺序、折叠历史、编辑、导航和减少动画设置。
 - `npm run test:email`：验证码服务、Cookie和限流，不发真实邮件。
 - `npm run test:email-browser`：Windows Chrome邮箱登录流程，替代邮件投递。
 - `npm run test:cloud`：云识别SDK与模拟异常处理，不调用收费接口。
@@ -58,7 +73,7 @@
 
 邮箱配置还需要服务端的 `BREVO_API_KEY`、`EMAIL_FROM`、`AUTH_SESSION_SECRET`，不要把密钥放进代码或学生链接。Brevo免费试用额度与无域名发信限制见[邮箱配置说明](EMAIL_SETUP.md)。
 
-主要文件：`email-auth.cjs`验证码与登录会话；`mail-provider.cjs`发信接口；`source/email.js`邮箱页面；`source/voice.js`录音交互；`recorder-worklet.js`麦克风采集；`server.cjs`课堂接口；`tencent-asr.cjs`及 `cloud-speech-worker.cjs`云识别；`source/practice.js`课程要求；`source/revision.js`反馈和完成页。构建生成 `index.html` 与 `assets/audio/`。
+主要文件：`email-auth.cjs`验证码与登录会话；`mail-provider.cjs`发信接口；`source/email.js`邮箱页面；`source/voice.js`录音交互；`recorder-worklet.js`麦克风采集；`server.cjs`课堂接口；`tencent-asr.cjs`及 `cloud-speech-worker.cjs`云识别；`source/practice.js`课程要求；`source/pragmatics.js`语用反馈；`source/conversation.js`动态对话；`source/revision.js`听力和完成页。构建生成 `index.html` 与 `assets/audio/`。
 
 SDK：[腾讯云官方Node.js SDK](https://github.com/TencentCloud/tencentcloud-sdk-nodejs)，ASR包4.1.355；可选本地引擎：[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)，模型下载与校验脚本在 `scripts/fetch-model.cjs`。依赖、模型和密钥均不提交到GitHub。
 

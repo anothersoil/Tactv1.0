@@ -1,11 +1,6 @@
-.dialogue-guide{border:1px solid #b6d6c7;border-radius:20px;padding:20px;background:#f0f8f3;margin:20px 0}
-.dialogue-guide p{margin:12px 0}.starter{border-left:3px solid #278575;padding-left:12px}
-.dialogue-guide summary{font-size:15px;cursor:pointer;color:#266658}.dialogue .bubble{margin:14px 32px 14px 0;padding:18px 20px;border-radius:22px 22px 22px 4px}
 .dialogue .bubble.mine{margin:14px 0 14px 32px;border-radius:22px 22px 4px 22px;white-space:pre-wrap;overflow-wrap:anywhere}
 .speaker{display:block;font-size:12px;color:#537168;margin-bottom:8px}.speaker .en{display:inline;margin-left:5px;font-size:11px}
 .dialogue .spoken{margin:0;padding:0;border:0}.dialogue-bridge{border-left:3px solid #c7b779;padding:12px;font-size:14px;background:#fffcf0}
-.feedback-v06 h3{font-size:18px}.feedback-checks{list-style:none;padding:0}.feedback-checks li{border-radius:14px;padding:14px;margin:12px 0;background:#eff7f2}
-.feedback-checks li.missing{background:#fff7e5}.feedback-checks p{margin:8px 0}.specific-issue{padding:12px;background:#fff0e5;border-radius:12px}
 .retry-card{background:#fff7e5;border-color:#cbb469}.retry-card b{display:block;margin:12px 0 8px}.turn-question{font-size:15px}
 .celebration{text-align:center;padding:28px 2px}.celebration-face{font-size:86px;animation:celebrate 1.2s ease-in-out 2}.confetti{font-size:28px;letter-spacing:12px}
 .celebration h2{font-size:29px}.celebration h2 ruby{white-space:normal}.lesson-stars{display:flex;justify-content:center;gap:28px;margin:30px 0;font-size:34px}.lesson-stars small{display:block;font-size:13px;color:#536b62}
@@ -20,3 +15,28 @@ button:disabled{cursor:wait;opacity:.6}button:focus-visible,a:focus-visible,summ
 .email-account,#email-status,#app:has(#verify-email-form)>p,#app:has(#emailform)>p{overflow-wrap:anywhere}
 
 @media(display-mode:standalone){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#fff}.studio{display:none}.phone{border:0;border-radius:0;box-shadow:none;width:100%;max-width:620px;min-height:100dvh;margin:auto}}
+/* Compact conversation and one contextual feedback card. */
+.conversation-page .scene-intro{font-size:16px;line-height:1.55;margin:12px 0 18px}
+.conversation-page h2{font-size:27px;margin:12px 0}
+.conversation-page .turn-count{display:flex;justify-content:space-between;color:#526d64;font-size:12px;margin:14px 0 6px}
+.turn-count .en{margin:0;font-size:12px}
+.dialogue-current .bubble,.history-messages .bubble{background:#f0f5f2;border-radius:18px 18px 18px 4px;margin:10px 24px 10px 0;padding:14px 16px;line-height:1.6;overflow-wrap:anywhere}
+.dialogue-current .bubble.mine,.history-messages .bubble.mine{background:#e2f2e9;border-radius:18px 18px 4px 18px;margin:10px 0 10px 24px;padding:14px 16px;white-space:pre-wrap}
+.dialogue-current .spoken{margin:0;padding:0;border:0}.dialogue-current .speaker{margin-bottom:4px}
+.conversation-history{margin:12px 0;font-size:15px}.conversation-history summary{color:#537168;cursor:pointer;padding:8px 0}.conversation-history summary .en{display:inline;margin-left:6px;font-size:12px}
+.conversation-history .spoken{padding:0;border:0;margin:0}.history-messages{max-height:260px;overflow:auto;padding-right:4px}
+.conversation-page .answer-modes{display:flex;gap:10px;margin:18px 0 12px}.conversation-page .answer-modes .option{flex:1;padding:10px;min-height:48px;margin:0;font-size:16px;text-align:center}.answer-modes .en{font-size:12px;margin:2px 0}
+.conversation-page textarea{min-height:86px;height:86px;margin:8px 0 12px;padding:12px;font-size:18px}
+.conversation-page label{font-size:14px}.conversation-page label .en{font-size:12px;margin-top:2px}
+.pragmatic-feedback{background:#f2f7f4;border:1px solid #d8e7de;border-radius:18px;padding:16px;margin:16px 0 10px;overflow-wrap:anywhere}
+.pragmatic-feedback[data-status=adjust],.pragmatic-feedback[data-status=suggestion]{background:#fffaf0;border-color:#e9dfc5}
+.pragmatic-feedback[data-status=uncertain]{background:#f5f6f7;border-color:#dfe3e6}
+.feedback-heading>span{display:block;font-size:12px;color:#587064;margin-bottom:8px}.feedback-heading>span .en{display:inline;margin-left:7px;font-size:11px}
+.feedback-heading strong{display:block;font-size:18px}.feedback-heading strong .en{font-size:12px;font-weight:400;margin-top:2px}
+.pragmatic-feedback p{font-size:16px;line-height:1.65;margin:10px 0 0}.pragmatic-feedback p .en{font-size:13px;margin-top:6px}.reply-improvement{padding-top:10px;border-top:1px solid #e7dfcf}
+.reply-actions{display:flex;gap:14px;align-items:center}.reply-actions>.primary{flex:1;margin:0;font-size:17px;padding:13px}.reply-actions>.textbtn{flex:0 0 auto;padding:12px 4px;font-size:14px}.reply-actions .en{font-size:12px}
+.reply-result[hidden]{display:none!important}.chat-arrive{animation:chat-in .3s ease-out both}.feedback-arrive{animation:feedback-in .25s ease-out both}
+@keyframes chat-in{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes feedback-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.chat-arrive,.feedback-arrive{animation:none}}
+.conversation-page .voice-panel{padding:12px;margin:12px 0}.conversation-page .voice-panel .secondary{margin:0}.voice-status:empty{display:none}.voice-options{font-size:12px;margin-top:10px}.voice-options summary{cursor:pointer;color:#537168}.voice-options summary .en{display:inline;margin-left:6px;font-size:11px}.voice-options label{display:block;margin:12px 0}.voice-options .small{font-size:12px}

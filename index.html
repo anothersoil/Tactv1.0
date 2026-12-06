@@ -19,14 +19,9 @@ body.no-english .en{display:none!important}q{font-weight:650} .dimension p{margi
 .spoken>div,.signal p{min-width:0;overflow-wrap:anywhere}
 .own-reply{margin:1rem 0;padding:.75rem 1rem;border-left:3px solid #388471;background:#edf5f0;overflow-wrap:anywhere}
 body:has(#app .entry-greeting) aside .tags{display:none}
-.dialogue-guide{border:1px solid #b6d6c7;border-radius:20px;padding:20px;background:#f0f8f3;margin:20px 0}
-.dialogue-guide p{margin:12px 0}.starter{border-left:3px solid #278575;padding-left:12px}
-.dialogue-guide summary{font-size:15px;cursor:pointer;color:#266658}.dialogue .bubble{margin:14px 32px 14px 0;padding:18px 20px;border-radius:22px 22px 22px 4px}
 .dialogue .bubble.mine{margin:14px 0 14px 32px;border-radius:22px 22px 4px 22px;white-space:pre-wrap;overflow-wrap:anywhere}
 .speaker{display:block;font-size:12px;color:#537168;margin-bottom:8px}.speaker .en{display:inline;margin-left:5px;font-size:11px}
 .dialogue .spoken{margin:0;padding:0;border:0}.dialogue-bridge{border-left:3px solid #c7b779;padding:12px;font-size:14px;background:#fffcf0}
-.feedback-v06 h3{font-size:18px}.feedback-checks{list-style:none;padding:0}.feedback-checks li{border-radius:14px;padding:14px;margin:12px 0;background:#eff7f2}
-.feedback-checks li.missing{background:#fff7e5}.feedback-checks p{margin:8px 0}.specific-issue{padding:12px;background:#fff0e5;border-radius:12px}
 .retry-card{background:#fff7e5;border-color:#cbb469}.retry-card b{display:block;margin:12px 0 8px}.turn-question{font-size:15px}
 .celebration{text-align:center;padding:28px 2px}.celebration-face{font-size:86px;animation:celebrate 1.2s ease-in-out 2}.confetti{font-size:28px;letter-spacing:12px}
 .celebration h2{font-size:29px}.celebration h2 ruby{white-space:normal}.lesson-stars{display:flex;justify-content:center;gap:28px;margin:30px 0;font-size:34px}.lesson-stars small{display:block;font-size:13px;color:#536b62}
@@ -41,6 +36,31 @@ button:disabled{cursor:wait;opacity:.6}button:focus-visible,a:focus-visible,summ
 .email-account,#email-status,#app:has(#verify-email-form)>p,#app:has(#emailform)>p{overflow-wrap:anywhere}
 
 @media(display-mode:standalone){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#fff}.studio{display:none}.phone{border:0;border-radius:0;box-shadow:none;width:100%;max-width:620px;min-height:100dvh;margin:auto}}
+/* Compact conversation and one contextual feedback card. */
+.conversation-page .scene-intro{font-size:16px;line-height:1.55;margin:12px 0 18px}
+.conversation-page h2{font-size:27px;margin:12px 0}
+.conversation-page .turn-count{display:flex;justify-content:space-between;color:#526d64;font-size:12px;margin:14px 0 6px}
+.turn-count .en{margin:0;font-size:12px}
+.dialogue-current .bubble,.history-messages .bubble{background:#f0f5f2;border-radius:18px 18px 18px 4px;margin:10px 24px 10px 0;padding:14px 16px;line-height:1.6;overflow-wrap:anywhere}
+.dialogue-current .bubble.mine,.history-messages .bubble.mine{background:#e2f2e9;border-radius:18px 18px 4px 18px;margin:10px 0 10px 24px;padding:14px 16px;white-space:pre-wrap}
+.dialogue-current .spoken{margin:0;padding:0;border:0}.dialogue-current .speaker{margin-bottom:4px}
+.conversation-history{margin:12px 0;font-size:15px}.conversation-history summary{color:#537168;cursor:pointer;padding:8px 0}.conversation-history summary .en{display:inline;margin-left:6px;font-size:12px}
+.conversation-history .spoken{padding:0;border:0;margin:0}.history-messages{max-height:260px;overflow:auto;padding-right:4px}
+.conversation-page .answer-modes{display:flex;gap:10px;margin:18px 0 12px}.conversation-page .answer-modes .option{flex:1;padding:10px;min-height:48px;margin:0;font-size:16px;text-align:center}.answer-modes .en{font-size:12px;margin:2px 0}
+.conversation-page textarea{min-height:86px;height:86px;margin:8px 0 12px;padding:12px;font-size:18px}
+.conversation-page label{font-size:14px}.conversation-page label .en{font-size:12px;margin-top:2px}
+.pragmatic-feedback{background:#f2f7f4;border:1px solid #d8e7de;border-radius:18px;padding:16px;margin:16px 0 10px;overflow-wrap:anywhere}
+.pragmatic-feedback[data-status=adjust],.pragmatic-feedback[data-status=suggestion]{background:#fffaf0;border-color:#e9dfc5}
+.pragmatic-feedback[data-status=uncertain]{background:#f5f6f7;border-color:#dfe3e6}
+.feedback-heading>span{display:block;font-size:12px;color:#587064;margin-bottom:8px}.feedback-heading>span .en{display:inline;margin-left:7px;font-size:11px}
+.feedback-heading strong{display:block;font-size:18px}.feedback-heading strong .en{font-size:12px;font-weight:400;margin-top:2px}
+.pragmatic-feedback p{font-size:16px;line-height:1.65;margin:10px 0 0}.pragmatic-feedback p .en{font-size:13px;margin-top:6px}.reply-improvement{padding-top:10px;border-top:1px solid #e7dfcf}
+.reply-actions{display:flex;gap:14px;align-items:center}.reply-actions>.primary{flex:1;margin:0;font-size:17px;padding:13px}.reply-actions>.textbtn{flex:0 0 auto;padding:12px 4px;font-size:14px}.reply-actions .en{font-size:12px}
+.reply-result[hidden]{display:none!important}.chat-arrive{animation:chat-in .3s ease-out both}.feedback-arrive{animation:feedback-in .25s ease-out both}
+@keyframes chat-in{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes feedback-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.chat-arrive,.feedback-arrive{animation:none}}
+.conversation-page .voice-panel{padding:12px;margin:12px 0}.conversation-page .voice-panel .secondary{margin:0}.voice-status:empty{display:none}.voice-options{font-size:12px;margin-top:10px}.voice-options summary{cursor:pointer;color:#537168}.voice-options summary .en{display:inline;margin-left:6px;font-size:11px}.voice-options label{display:block;margin:12px 0}.voice-options .small{font-size:12px}
 </style></head><body><aside class="studio"><div class="brand">言<span>宜</span> <small>TACT</small></div><div><p class="eyebrow">MOBILE EXPERIENCE / V0.7</p><h1>言宜 Tact<span>Chinese in context</span></h1><p hidden class="intro">每天一点中文，连接真实生活。<br>从一句邀请，开始你的练习。</p><div class="tags"><span>🌱 轻松学习</span><span>💬 真实情境</span><span>✦ 及时反馈</span></div></div><div class="review"><b>设计初稿 · 可点击体验</b><p></p><label for="jump">快速查看页面</label><select id="jump"><option value="entry">注册 / 登录</option><option value="welcome">欢迎页</option><option value="home">学习首页</option><option value="lesson">课程学习</option><option value="quiz">情境检测</option><option value="write">短句练习</option><option value="chat">模拟聊天</option><option value="history">学习记录</option><option value="settings">设置</option></select></div></aside><main class="phone"><header><a href="#entry" class="wordmark">言宜 <small>Tact</small></a><div class="tools"><button id="lang" aria-label="Show or hide English translations">EN / 中</button><button id="pinyin" aria-pressed="true">拼音 ON</button></div></header><div id="app"></div><nav id="nav"></nav></main><script>const prefStore=(()=>{try{const s=window.localStorage;s.getItem('yy-py');return s}catch{return {getItem:()=>null,setItem(){},removeItem(){}}}})();const $=s=>document.querySelector(s);let lang='zh', english=prefStore.getItem('tact-en')!=='off',py=prefStore.getItem('yy-py')!=='off',mode='register',choice=null,quizShown=false,draft='',written=false,chat=[],sent=0,complete=prefStore.getItem('yy-complete')==='yes';
 const z=(cn,p,en)=>`<ruby>${cn}<rt>${p}</rt></ruby>${en?`<span class="en">${en}</span>`:''}`;
 const t=(en,cn,p)=>z(cn,p,en);
@@ -615,57 +635,6 @@ function newQuiz(u,s){
  }else feedback='<button class="primary" data-showanswer '+(s.choice?'':'disabled')+'>'+micro('查看解析','Chákàn jiěxī','Check my answer')+'</button>';
  return unitHeader(u,2)+'<p>'+micro('对方想表达什么？','Duìfāng xiǎng biǎodá shénme?','What does the speaker mean?')+'</p>'+panel(voiced([m.test[0],m.test[1],promptEnglish[u.id]]))+options+feedback;
 }
-const WORDING_ERRORS=[
- [/我不有(空|时间)/,'“有”的否定用“没有”。把这处改成“我没空”或“我没有时间”。','Negate 有 with 没有: say 我没空 or 我没有时间.'],
- [/谢谢[你您]帮忙我/,'“帮忙”后面不直接接“我”。改成“谢谢你帮我”或“谢谢你帮忙”。','Use 谢谢你帮我 or 谢谢你帮忙; do not put 我 directly after 帮忙.'],
- [/见在哪[里儿]|见在什么地方/,'地点放在“见”前面，改成“在哪里见”。','Put the location before 见: 在哪里见？.'],
- [/我去不了吗/,'“去不了吗”是在问能否去。如果你要说明不能去，去掉“吗”，说“我去不了”。','去不了吗 asks a question. To state that you cannot go, remove 吗.']
-];
-function analyzeReply(id,raw,index){
- const t=PRACTICE[id].turns[index],normalized=raw.replace(/\s+/gu,'');
- const result=t.requirements.map(r=>{
-  let match=new RegExp(r.pattern,'u').exec(normalized);
-  // Do not count a keyword inside a locally negated phrase as completed.
-  if(match){const before=normalized.slice(Math.max(0,match.index-5),match.index);if(/(?:不想|不愿|不需要|不用|不要|没有|并不|不|没)$/.test(before)&&!/^(没|不)/.test(match[0]))match=null;}
-  return {...r,evidence:match?.[0]||''};
- });
- const issues=[];
- if(id==='I01'&&index===0&&/没空|没时间|去不了|不能去|不行|不可以/.test(normalized))issues.push(['你说了不能去，与本轮“三点有空、想接受邀请”的设定不同。拒绝本身可以，但这次请练习接受并问地点。','You declined, while this exercise asks you to accept and ask for the café. Declining is valid in life, but changes this task.']);
- if(id==='I01'&&index===1&&/哪[里儿]|哪家/.test(normalized))issues.push(['朋友已说“学校门口的咖啡店”。再次问地点会重复已知信息；这轮可以确认能否按安排见面。','The café is already specified. Asking where again repeats known information; confirm the arrangement.']);
- if(id==='I03'&&/明天见|明早见|明天.{0,5}书店见/.test(normalized))issues.push(['“明天告诉你”只承诺明天回复，没有约好明天去书店。把“明天见”改成“明天再联系”。','Tomorrow is the reply time, not a confirmed visit. Replace 明天见 with 明天再联系.']);
- if(id==='I02'&&index===0&&/(周四|星期四).{0,3}(可以|有空|没问题)/.test(normalized))issues.push(['题目设定周四没空。这里说周四可以，会让朋友误以为原计划不用改。','The scenario says Thursday is unavailable; accepting it changes the intended plan.']);
- if(id==='A03'&&index===1&&/明天|后天|下周/.test(normalized))issues.push(['你说的时间晚于“今天要复习”。这轮请商量今天拿到笔记或照片的时间。','Your proposed time is later than today’s revision goal. Arrange to get the notes or photos today.']);
- if(/^C/.test(id)&&index===0&&/不客气|不用谢/.test(normalized))issues.push(['“不客气／不用谢”通常回应道谢。这里对方在称赞你，可以换成“谢谢”接住称赞。','不客气 and 不用谢 usually answer thanks. Here 谢谢 acknowledges a compliment.']);
- if(id==='H03'&&index===0&&/必须|赶紧|马上帮|现在就/.test(normalized))issues.push(['对方已经说现在帮不了。要求马上帮忙没有接受这个限制；可以先回应“没关系”，再问别的时间。','They cannot help now. Demanding immediate help ignores that boundary; acknowledge it and ask about another time.']);
- const chinese=/[\u3400-\u9fff]/.test(raw),errors=WORDING_ERRORS.filter(([re])=>re.test(raw));
- return {requirements:result,issues,errors,chinese,ready:chinese&&result.every(r=>r.evidence)&&!issues.length&&!errors.length};
-}
-function coach(u,raw,index){
- const t=PRACTICE[u.id].turns[index],a=analyzeReply(u.id,raw,index),q=x=>'<q>'+esc(x)+'</q>';
- const dim=(cn,en,body)=>'<section class="dimension"><h3>'+bi(cn,en)+'</h3>'+body+'</section>';
- let wording=!a.chinese?'<p>'+bi('这段回答还没有中文文字，暂时无法逐句分析。可以用中文输入或语音转文字，再提交。','There is no Chinese text to analyse yet. Type or dictate a Chinese reply and submit it.')+'</p>':a.errors.length?a.errors.map(([re,cn,en])=>'<p>'+q(raw.match(re)[0])+' '+bi(cn,en)+'</p>').join(''):'<p>'+q(raw)+' '+bi('没有发现已覆盖的常见句式错误。下面继续检查这句话有没有完成本轮任务。','No covered common wording error was found. Next, check whether this reply fulfils the current task.')+'</p>';
- let style='';
- const courteous=raw.match(/不好意思|劳驾|谢谢|多谢|请|能不能|可不可以|可以.{0,12}吗|能.{0,12}吗|怎么样|没关系/);
- if(courteous)style='<p>'+q(courteous[0])+' '+bi(/谢/.test(courteous[0])?'这处表达了感谢；如果本轮还有具体问题，感谢之后还要回应那个问题。':/没关系/.test(courteous[0])?'这处接住了对方的歉意或困难，后面可以接你的实际安排。':'这处让请求或提议更容易商量，可以保留。',/谢/.test(courteous[0])?'This expresses thanks. If a specific question remains, answer it too.':/没关系/.test(courteous[0])?'This acknowledges the difficulty or apology; follow it with any practical arrangement.':'This makes your request or suggestion easier to discuss; keep it.')+'</p>';
- else if(/必须|快点|赶紧|给我.{0,6}[！!]/.test(raw))style='<p>'+q(raw.match(/必须|快点|赶紧|给我.{0,6}[！!]/)[0])+' '+bi('这处语气比较强。向同学或老师求助时，可以改用“可以……吗”，给对方商量的空间。','This sounds forceful. For a request to a classmate or teacher, 可以……吗 leaves room to discuss it.')+'</p>';
- else if(a.ready)style='<p>'+q(raw)+' '+bi('这个简短回应能接上当前问题，不需要为了显得礼貌而强行加长。','This brief response fits the current turn; there is no need to make it longer just to sound polite.')+'</p>';
- else style='<p>'+q(raw)+' '+bi('先保留你想表达的意思，再按下面缺少的信息补一句。建议开头：'+t.starter,'Keep your intended meaning and add the missing information below. Suggested start: '+t.starter)+'</p>';
- const context='<p class="turn-question">'+bi('这一轮对方说：','In this turn, your partner said:')+text3(t.prompt)+'</p>'+a.issues.map(([cn,en])=>'<p class="specific-issue">'+bi(cn,en)+'</p>').join('')+'<ul class="feedback-checks">'+a.requirements.map(r=>'<li class="'+(r.evidence?'met':'missing')+'"><b>'+bi((r.evidence?'✓ 已表达：':'○ 再补充：')+r.label,(r.evidence?'Found: ':'Add or clarify: ')+r.en)+'</b>'+(r.evidence?'<p>'+bi('原句依据：','Evidence from your reply:')+q(r.evidence)+'</p>':'<p>'+bi('在“'+raw+'”里，暂未明确识别到这部分。'+r.why,'This part is not clear in your reply. '+r.whyEn)+'</p><p>'+bi('可以补上：'+r.example,'You could add: '+r.example)+'</p>')+'</li>').join('')+'</ul>';
- return '<div class="feedback-v06" role="status"><p class="small">'+bi('针对你这一次回答','Feedback on this reply')+'</p><blockquote class="own-reply">'+esc(raw)+'</blockquote>'+dim('词句与准确度','Wording and clarity',wording)+dim('表达自然度','Conversational phrasing',style)+dim('情境适切度','Fit with this exchange',context)+'<div class="focus-card"><strong>'+bi(a.ready?'另一种参考说法':'可以这样把信息说完整',a.ready?'Another possible reply':'One way to make the reply complete')+'</strong>'+voiced(t.reference)+'</div></div>';
-}
-function responsePage(u,s,index){
- const p=PRACTICE[u.id],t=p.turns[index],answer=s.sent[index];
- if(index&& !s.sent[0])return unitHeader(u,4)+panel(bi('先完成第一轮回答，再接着聊。','Reply to the opening message first.'))+buttonLink(unitUrl(u.id,'reply'),bi('开始对话','Start the conversation'));
- const chat=p.turns.slice(0,index+1).map((x,i)=>{
-  let out='';
-  if(i>0&&!analyzeReply(u.id,s.sent[i-1],i-1).ready)out='<div class="dialogue-bridge">'+bi('下一轮按参考情境继续练习：'+p.turns[i-1].reference[0],'For the next turn, assume this example reply: '+p.turns[i-1].reference[2])+'</div>';
-  return out+'<div class="bubble"><span class="speaker">'+bi(u.id==='H02'?'老师':'对方',u.id==='H02'?'Teacher':'Partner')+'</span>'+voiced(x.prompt)+'</div>'+(s.sent[i]?'<div class="bubble mine"><span class="speaker">'+bi('你','You')+'</span>'+esc(s.sent[i])+'</div>':'');
- }).join('');
- const guide='<section class="dialogue-guide"><div class="section-line"><strong>'+bi('这一轮怎么回答','Your task this turn')+'</strong><span>'+(index+1)+' / 3</span></div><p>'+bi(t.guide,t.en)+'</p><p class="starter">'+bi('试着开头：'+t.starter,'Try starting with: '+t.starter)+'</p><details><summary>'+bi('需要帮助？听一句示例','Need help? Hear an example')+'</summary>'+voiced(t.reference)+'</details></section>';
- return unitHeader(u,index?4:3)+'<p class="scene-intro">'+bi(...p.scene)+'</p><section class="dialogue" aria-label="对话记录">'+chat+'</section>'+guide+
- (answer?coach(u,answer,index)+'<button class="secondary" data-edit>'+bi('修改这句，再看反馈','Revise this reply')+'</button>'+(index===2?'<button class="primary" data-done>'+bi('完成这一课 🎉','Finish this lesson 🎉')+'</button>':index===0?buttonLink(unitUrl(u.id,'follow'),bi('接着聊 →','Keep chatting →')):'<button class="primary" data-practice="next">'+bi('再接一句 →','One more turn →')+'</button>'):
- '<div class="answer-modes"><button type="button" class="option '+(!s.voice?'selected':'')+'" data-medium="text">'+micro('文字回答','Wénzì huídá','Type')+'</button><button type="button" class="option '+(s.voice?'selected':'')+'" data-medium="voice">'+micro('语音输入','Yǔyīn shūrù','Voice')+'</button></div>'+(s.voice?speechBox():'')+'<form id="unit-reply"><label for="unit-input">'+bi(s.voice?'识别后的文字（可以修改）':'你的回答',s.voice?'Transcript (you can edit it)':'Your reply')+'</label><textarea id="unit-input" '+(voiceBusy?'disabled':'')+' required maxlength="300" placeholder="'+esc(t.starter)+'">'+esc(s.drafts[index])+'</textarea><button class="primary" type="submit" '+(voiceBusy?'disabled':'')+'>'+bi('发送并查看解析','Send and see feedback')+'</button></form>');
-}
 function completeLesson(a){if(!a.s.sent.every(Boolean)||a.s.sent.length<3)return;endDictation();prefStore.setItem('tact-unit-'+a.u.id,'done');if(a.u.id==='I01'){complete=true;prefStore.setItem('yy-complete','yes')}go(unitUrl(a.u.id,'done'));playCelebration();}
 function completionPage(u){
  if(!isDone(u.id))return unitHeader(u,4)+panel(bi('完成三轮对话后，就能点亮这一课。','Complete the three turns to finish this lesson.'))+buttonLink(unitUrl(u.id,'reply'),bi('继续练习','Continue practice'));
@@ -683,6 +652,144 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action="re
 const originalVoiced=voiced;
 voiced=function(row){const clip=ADDED_AUDIO[row[0]];return clip?'<div class="spoken"><div>'+text3(row)+'</div><button type="button" class="sound" data-added="'+esc(row[0])+'" aria-label="播放：'+esc(row[0])+'">▶</button></div>':originalVoiced(row);};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-added]');if(!b)return;if(currentAudio)currentAudio.pause();const a=new Audio(ADDED_AUDIO[b.dataset.added]);currentAudio=a;b.textContent='♪';a.onended=a.onpause=()=>b.textContent='▶';a.play().catch(()=>b.textContent='↻');});
+
+// One focus: does this reply fit the current exchange? Local rules are evidence,
+// not an exhaustive language model. Unrecognised wording is never labelled wrong.
+const OPTIONAL_GOALS={'C02:0':[1],'C03:0':[1],'G01:0':[1],'H02:0':[0],'A03:0':[0]};
+const PLACE_QUESTION='哪[里儿边]|何处|什么地方|啥地方|哪.{0,8}(见|碰面|碰头|会合|集合|等|咖啡|店|馆|跑)|在何';
+const EXTRA_MATCH={
+ 'I01:0:0':'没问题|当然|有时间|没安排|能来|能去|去得了|约好了|就这么定|[三3](点|[:：]00).{0,5}(行|可以|方便|没问题)',
+ 'I01:0:1':PLACE_QUESTION,
+ 'I01:1:0':'行[啊呀的]?|好的|好嘞|收到|就这么定|到时候见|到时见|不见不散|约好了',
+ 'I02:0:0':'不可以|腾不出时间|走不开|赶不过去|有安排|不太方便|不太行|要上课|得上课|要工作|要加班',
+ 'I02:0:1':'星期六|礼拜六|周六|周末',
+ 'I02:1:0':'[0-9]{1,2}[:：][0-9]{2}|两点|十二点半|六点半',
+ 'I02:2:0':'就那里|就那儿|到时候见|不见不散|约好了',
+ 'I03:0:0':'当然|没问题|有兴趣|一起去|想看看|想逛逛',
+ 'I03:0:1':'哪[天日]|何时|几号|什么时候|[明后]天.{0,8}(吗|呢|怎么样|如何)|周[一二三四五六日天末].{0,8}(吗|呢|怎么样|如何)|有时间|啥时候',
+ 'I03:2:0':'拜|再聊|下次再见|下次再聊|回头见|保重',
+ 'I03:1:0':'收到|不急|不着急|到时再说|等.{0,8}(确定|确认|答复)|定了告诉我',
+ 'C01:0:0':'谢啦|谢了|谢你|你也|你也是|哪里的话|不敢当|谬赞|哪有|没有没有',
+ 'C01:1:0':'附近.{0,8}公园|校园里|校园内|校门口|学校旁边',
+ 'C01:2:0':'构图|色彩|夕阳|日落|日出|氛围|景色|感觉|很美|特别美|有意义|让人.{0,4}(放松|舒服|开心)|记录.{0,6}(生活|朋友|瞬间)|那天.{0,6}(开心|快乐)',
+ 'C02:0:0':'谢啦|谢了|谢你|不敢当|哪有|没有没有|你也唱得',
+ 'C02:1:0':'没想好|没选好|随便|都行|都可以|月亮代表我的心|茉莉花|青花瓷|童话|小幸运',
+ 'C02:2:0':'模仿|反复|每天.{0,6}(学|唱|练)|唱几遍|边听边唱|练声|跟唱|一遍一遍',
+ 'C03:0:0':'谢啦|谢了|谢你|不敢当|哪有|没有没有',
+ 'C03:0:1':'合作|一起|团队|伙伴|组员|大家|小林',
+ 'C03:1:0':'镜头|摄影|拍照|照片|拍摄',
+ 'C03:2:0':'音乐|配乐|选歌|选曲|背景音|伴奏|BGM|bgm',
+ 'G01:0:0':'还不错|还可以|还好|蛮好|挺顺利|挺充实|老样子|就那样|还成|马马虎虎|不太好|不太顺|焦虑|压力|学汉语|备考|复习',
+ 'G01:0:1':'你呢|您呢|你.{0,6}(怎么样|如何|还好吗)|你最近',
+ 'G01:1:0':'读|备考|打工|实习|写论文|写作业|复习|练|上学|做饭|照顾|运动|看电影|打球|听课|研究',
+ 'G01:2:0':'谢啦|谢了|谢你|借你吉言|承你吉言|也祝你|你也|一起加油|我会努力|托你吉言',
+ 'G02:0:0':PLACE_QUESTION,
+ 'G02:1:0':'骑行|登山|徒步|羽毛球|乒乓球|篮球|足球|网球|滑雪|滑冰|武术|太极|拳击|跳绳|有氧|健走|宅|不爱动',
+ 'G02:2:0':'没问题|算我一个|一起吧|一起去|约起来|不了|不去|改天|下次吧|要上课|要加班|有安排|抽不开身',
+ 'G03:0:0':'回去了|走了|该回去|先回去|得回去|不打扰|时候不早|改天再聊',
+ 'G03:1:0':'拜|拜拜|再聊|回头见|回头联系|下次再见|有空再聚|有空再聊|下回见|保重',
+ 'G03:2:0':'收到|放心|谢啦|谢了|谢你|会小心|记住了|知道了|你也',
+ 'H01:0:0':'借.{0,10}(雨伞|伞)|伞.{0,10}(借|用)|用.{0,8}(雨伞|伞)|借我.{0,3}(一下|一把)|借我用用',
+ 'H01:1:0':'一会儿|一会|待会|过会|稍后|等会|明早|明晚|明儿|这周|星期|礼拜|雨停|放学|课后|[0-9]{1,2}[:：][0-9]{2}',
+ 'H01:2:0':'收到|记住了|到时见|就那里|就那儿|没问题|行',
+ 'H02:0:0':'没弄懂|没理解|不太明白|不太清楚|还不清楚|还没懂|有点糊涂',
+ 'H02:0:1':'例子|举例|举.{0,6}例|示范|演示|打个比方|造.{0,3}句',
+ 'H02:1:0':'日常|生活|买|卖|购物|点餐|借书|校园|课堂|宿舍|食堂|交通|坐车|租房|问路|医院|看病|考试|图书馆|都行|随便|都可以',
+ 'H02:2:0':'清楚了|知道怎么用了|学会了|理解了|了解了|懂啦|还不太明白|再举|没听清|没弄懂',
+ 'H03:0:0':'没事|没关系|没问题|不着急|不急|你先忙|你忙完|等你忙完|那就|那我们|等你有空',
+ 'H03:0:1':'哪天|几号|何时|啥时候|改日|之后|以后|忙完|有时间|空了|下课|晚点|明[早晚天]|等你有空',
+ 'H03:1:0':'收到|就这么定|约好了|到时候见|到时见|行',
+ 'H03:2:0':'拍.{0,4}(张|个)?.{0,3}(照|照片)|传给|传你|邮件|发过去|发过来|发一下|发张|发份|截图',
+ 'A01:0:0':'让让|让开一下|让个路|让条路|让个位置|过一过|让我过|能过吗|能让开吗|麻烦让开|借个道|劳驾|借个光',
+ 'A01:1:0':'谢啦|谢了|谢你|多谢|辛苦了|感谢|麻烦了',
+ 'A01:2:0':'收到|明白|记住|会小心|谢啦|谢了|谢你',
+ 'A02:0:0':'久等了|让你等|抱歉|不好意思|对不起',
+ 'A02:0:1':'五分|5分|马上就到|快到|一会儿到|一会到|再等.{0,4}分钟',
+ 'A02:0:2':'先入场|先进|先去|先坐|先就座|别等|不要等|不必等|不用等|不用管我',
+ 'A02:1:0':'微信|短信|电话|消息|发你|发个信息|发信息|联系你|给你打|门口等|入口等|出口等|大厅等',
+ 'A02:2:0':'收到|知道了|明白|记住了|就这样|谢啦|谢了|谢你',
+ 'A03:0:0':'今天.{0,10}(用|复习|看|需要)|马上.{0,8}(复习|用)|急用|急着',
+ 'A03:0:1':'传.{0,5}(照片|图片|我|给)|发.{0,5}(照|图|一份)|扫描|电子版|微信.{0,5}我',
+ 'A03:1:0':'[0-9]{1,2}[:：][0-9]{2}|一会儿|一会|待会|稍后|尽快|马上|放学|下课|晚饭前|睡前|午饭前',
+ 'A03:2:0':'收到|谢啦|谢了|谢你|多谢|太感谢|辛苦了|麻烦你了|这样就行'
+};
+// Why each response works, expressed in the current turn rather than three scores.
+const PRAGMATIC_SUCCESS={
+ I01:[['确认了能赴约','问清了见面地点'],['确认了已经说好的见面安排'],['给出了到达后的联络办法']],
+ I02:[['说明了原时间不方便','主动商量了另一个日期'],['给出了能继续商量的具体时间'],['回应了见面地点的安排']],
+ I03:[['接住了邀约','在商量日期，没有把邀约当作已经定好'],['给对方留下了确认安排的时间'],['自然地结束了这次聊天']],
+ C01:[['接住了朋友的称赞'],['回答了照片是在哪里拍的'],['说明了喜欢照片的具体原因']],
+ C02:[['接住了朋友对唱歌的称赞','补充了自己的练习经历'],['回应了下一首想学什么歌'],['说清了练歌的方法']],
+ C03:[['接住了对作品的称赞','把同伴的贡献也说了出来'],['承认了自己承担的工作，不必一味谦让'],['说明了同伴的分工']],
+ G01:[['回应了对方对近况的关心','也给了对方分享近况的机会'],['说出了最近在做的事'],['回应了同学的祝福']],
+ G02:[['顺着跑步的话题追问地点'],['分享了自己的运动偏好'],['让朋友知道你是否参加运动']],
+ G03:[['给出了离开的信号，对方能明白你要走了'],['接住了对方的道别'],['回应了朋友临别时的关心']],
+ H01:[['把借伞的需要说清楚了'],['让朋友知道什么时候能拿回伞'],['确认了归还伞的地点']],
+ H02:[['说明了还不理解的地方','具体说明了希望老师怎样帮助你'],['给了老师举例的场景'],['让老师知道你是否理解了']],
+ H03:[['尊重了对方现在不方便','为求助商量了下一步'],['确认了对方能帮忙的时间'],['回应了对方先看题目的请求']],
+ A01:[['让挡路的人知道你想通过'],['回应了对方让路的帮助'],['回应了对方的提醒']],
+ A02:[['照顾到了朋友等待的感受','给出了到达时间','提出了减少等待影响的办法'],['让朋友知道到达后怎么找到你'],['确认了按座位号会合的办法']],
+ A03:[['说清了今天还需要笔记','提出了拿到笔记的具体办法'],['给出了今天能拿到笔记的时间'],['回应了朋友愿意补救的安排']]
+};
+function matchReplyEvidence(pattern,text,allowInternalNegative=false){
+ for(const m of text.matchAll(new RegExp(pattern,'gu'))){
+  const before=text.slice(Math.max(0,m.index-8),m.index);
+  const negative=/(?:不想|不愿|不需要|不用|不要|没有|并不|不是|不|没|别|不用等到|不用等|别等到)$/.test(before);
+  if(allowInternalNegative&&/(?:不是|并非|并不是)$/.test(before))continue;
+  const doubleNegative=/(?:不是不|不是没|并非不)$/.test(before);
+  if(negative&&!doubleNegative&&!/^(没|不|别)/.test(m[0]))continue;
+  if(!allowInternalNegative&&!/^(没|不|别)/.test(m[0])&&(/(?:不(?:会|想|打算|准备|能)|没(?:有)?)(?:再|给[你您他]|向[你您他])*$/.test(before)||/不(?:用|想|要|愿意|会|能|打算|需要|负责)/.test(m[0])))continue;
+  // A time explicitly rejected in the same clause is not a proposed time.
+  if(/^(明天|后天|下周)$/.test(m[0])&&/^(?:上午|下午|晚上)?(?:不行|不要|不可以|没空|不方便)/.test(text.slice(m.index+m[0].length)))continue;
+  if(/^(好|行)$/.test(m[0])&&!/(?:^|[，。！？!?；;,]|那|嗯|当然)$/.test(before))continue;
+  return m[0];
+ }
+ return '';
+}
+function analyzeReply(id,raw,index){
+ const t=PRACTICE[id].turns[index],text=raw.normalize('NFKC').replace(/\s+/gu,''),key=id+':'+index;
+ const requirements=t.requirements.map((r,i)=>({...r,optional:(OPTIONAL_GOALS[key]||[]).includes(i),evidence:matchReplyEvidence('(?:'+r.pattern+')|(?:'+(EXTRA_MATCH[key+':'+i]||'(?!)')+')',text)}));
+ // A relevant follow-up question can itself show acceptance/interest.
+ if(id==='I01'&&index===0&&requirements[1].evidence&&!requirements[0].evidence)requirements[0].evidence=requirements[1].evidence;
+ if(id==='I03'&&index===0&&requirements[1].evidence&&!requirements[0].evidence)requirements[0].evidence=requirements[1].evidence;
+ if(id==='H03'&&index===0&&requirements[1].evidence&&!requirements[0].evidence)requirements[0].evidence=requirements[1].evidence;
+ const issues=[];
+ const issue=(pattern,cn,en,example)=>{const evidence=matchReplyEvidence(pattern,text,true);if(evidence)issues.push({evidence,cn,en,example})};
+ if(id==='I01'&&index===0)issue('没空|没时间|去不了|不能去|不行|不可以|不想去|不去了','这表示不能赴约，与题设“三点有空、想去喝咖啡”不同。生活中当然可以拒绝；这次请练习接受邀请。','This declines the invitation. Declining is valid, but this scenario asks you to accept.', '三点可以，我们在哪碰面？');
+ if(id==='I03'&&index<2&&!/[明后]天.{0,8}见.{0,5}(吗|呢|如何|怎么样|可以)/.test(text))issue('明天.{0,5}见|明早见','这里把见面日期说定了，但对方还没有确认；“明天告诉你”只是明天回复。','This treats a meeting date as confirmed, but tomorrow is only the time for a reply.','好，我等你消息。');
+ if(id==='I02'&&index===0)issue('(周四|星期四|礼拜四)(?:我|也|都|当然|是|有时间)*(可以|有空|没问题)','这让朋友以为周四仍能见面，与题设周四没空不同。','This makes Thursday sound available, contrary to the scenario.','周四我没空，周六可以吗？');
+ if(id==='I01'&&index===0)issue('(?:[四五六七八九十两]|[1246789]|1[026789]|2[0-3])点(?:可以|行|见|没问题)','你给出了另一个时间；本轮朋友约的是三点，可以确认三点，或明确提出改约。','You gave a different time. The invitation is for three; confirm it or explicitly ask to change it.','三点可以，我们在哪碰面？');
+ if(id==='I02'&&index===0)issue('(周六|星期六|礼拜六)(?:我|也|都|还)?(?:不行|不可以|没空|没时间|不方便|不能去)','这又否定了周六，朋友还不知道哪天能见。题设中周六有空，可以把这个备选日期说清楚。','This rules out Saturday as well, leaving no available date. In this scenario Saturday is free.','周四不行，周六可以吗？');
+ if(id==='C03'&&index===1)issue('我不负责(?:拍照|摄影|拍摄)|我负责(?:音乐|配乐)|小林(?:负责|拍了|拍的)(?:摄影|照片|拍照)','这与本轮分工不同：你负责拍照，小林负责音乐。可以直接承认自己的贡献，不必把工作都让给同伴。','The roles are reversed: you did the photography and Lin handled music. You can acknowledge your own contribution.','我负责拍照。');
+ if(id==='C03'&&index===2)issue('小林不负责(?:音乐|配乐)|小林负责(?:摄影|拍照)','这里把小林的分工说反了；题设中小林负责音乐。','This reverses Lin’s role; in the scenario Lin handled the music.','小林负责音乐。');
+ if(id==='A03'&&index===1)issue('明天|后天|下周','这个时间晚于今天复习的需要，可以把拿笔记的时间提前。','This is later than today’s revision need. Suggest an earlier time.','今天下午可以吗？');
+ if(/^C/.test(id)&&index===0)issue('不客气|不用谢','这通常是在回应道谢；这里对方在夸你，用“谢谢”回应会更贴合。','This normally answers thanks. Here your friend is giving a compliment.','谢谢，你这么说我很开心。');
+ if(id==='H03'&&index===0)issue('必须|赶紧|马上帮|现在就帮','对方已说现在没空，这样催促会增加压力，可以改为商量其他时间。','They have said they are busy. Pressing them adds pressure; offer another time.','没关系，你明天有空吗？');
+ if((/^H/.test(id)||id==='A01')&&index===0&&!issues.length)issue('必须|赶紧|快点给我','这会让请求听起来像命令。把需要说清楚，再给对方商量的空间。','This makes a request sound like an order. State the need and leave room to respond.',t.reference[0]);
+ const chinese=/[\u3400-\u9fff]/.test(text),essential=requirements.filter(r=>!r.optional),met=essential.filter(r=>r.evidence),ready=chinese&&essential.every(r=>r.evidence)&&!issues.length;
+ const status=issues.length?'adjust':ready?'fit':met.length?'suggestion':'uncertain';
+ return {requirements,issues,errors:[],chinese,ready,status};
+}
+function pragmaticFeedback(id,raw,index){
+ const a=analyzeReply(id,raw,index),t=PRACTICE[id].turns[index],reasons=PRAGMATIC_SUCCESS[id][index];
+ const present=a.requirements.map((r,i)=>({...r,reason:reasons[i]})).filter(r=>r.evidence);
+ const quote=s=>'“'+s.slice(0,32)+(s.length>32?'…':'')+'”';
+ if(!a.chinese)return {...a,title:'试着用中文接话',cn:'这次还没有识别到中文回答，可以用中文再说一句。',en:'Try one reply in Chinese.',example:''};
+ if(a.issues.length){const i=a.issues[0];return {...a,title:'这处可以换个说法',cn:quote(i.evidence)+'：'+i.cn,en:i.en,example:i.example};}
+ if(a.ready){
+  const unique=present.filter((r,i,list)=>list.findIndex(x=>x.evidence===r.evidence)===i).slice(0,2);
+  return {...a,title:'接得很合适',cn:unique.map(r=>quote(r.evidence)+r.reason).join('；')+'。',en:'Your reply works here: you '+unique.map(r=>r.en.toLowerCase()).join(' and ')+'.',example:''};
+ }
+ const missing=a.requirements.find(r=>!r.optional&&!r.evidence);
+ if(a.status==='suggestion'){
+  const found=present[0];return {...a,title:'接上了，还能更清楚',cn:quote(found.evidence)+found.reason+'。'+(id==='I01'&&index===0?'地点还没说定，问清楚后才方便碰面。':missing.why),en:'You '+found.en.toLowerCase()+'. '+missing.whyEn,example:missing.example};
+ }
+ return {...a,title:'这句我还不能确定',cn:'我还不能确定'+quote(raw)+'怎样接上这轮对话；不会因此判你答错。可以继续聊，也可以换个说法再试。',en:'I cannot confidently interpret this reply in context. That does not mean it is wrong. Continue, or try another wording.',example:''};
+}
+function coach(u,raw,index){
+ const f=pragmaticFeedback(u.id,raw,index);
+ return '<section class="pragmatic-feedback" data-status="'+f.status+'" aria-label="语用反馈"><div class="feedback-heading"><span>'+bi('语用反馈','In this conversation')+'</span><strong>'+bi(f.title,({fit:'Fits the exchange',suggestion:'A little clearer',adjust:'Try a different expression',uncertain:'Not sure yet'})[f.status])+'</strong></div><p>'+bi(f.cn,f.en)+'</p>'+(f.example?'<p class="reply-improvement">'+bi('可以说：'+f.example,'You could say: '+f.example)+'</p>':'')+'</section>';
+}
 
 let voiceBusy=false,voiceTicket=0,voiceStream=null,voiceRecorder=null,voiceTimer=null,voiceAbort=null;
 let voiceState='idle',voiceMessage='',voiceContext=null,voiceRetry=null,classCode='',needsClassCode=false;
@@ -705,7 +812,7 @@ try{const saved=window.sessionStorage.getItem(classroomAccessKey);if(validClassr
 consumeClassroomLink();
 // The page and speech API share the classroom HTTPS origin. No student model download.
 function speechBox(){
- return '<section class="voice-panel"><p>'+bi('点击开始录音，说一句中文，再点结束。核对识别文字后，发送查看解析。','Record a Chinese reply, then stop. Check the transcript and send it for feedback.')+'</p>'+'<button type="button" class="secondary" data-voice="record" '+(voiceState==='transcribing'||voiceState==='requesting'?'disabled':'')+'>'+bi(voiceState==='recording'?'■ 结束录音，转成文字':'🎙 开始录音（最多30秒）',voiceState==='recording'?'■ Stop and transcribe':'🎙 Start recording (up to 30 seconds)')+'</button><label>'+bi('或选择一段录音','Or choose an audio recording')+'<input type="file" id="transcribe-file" accept="audio/*" '+(voiceBusy?'disabled':'')+'></label><p id="voice-status" class="voice-status '+(voiceBusy?'voice-live':'')+'" role="status" aria-live="polite">'+esc(voiceMessage||'准备好后开始。 Ready when you are.')+'</p>'+(voiceBusy?'<button type="button" class="textbtn" data-voice="cancel">'+bi('取消','Cancel')+'</button>':'')+(voiceRetry&&!voiceBusy?'<button type="button" class="secondary" data-voice="retry">'+bi('重试这段录音','Retry this recording')+'</button>':'')+'<p class="small">'+bi('录音会经课堂服务发送给语音识别服务。本应用不保存录音；解析针对文字内容，不评价发音。','Audio is sent through the classroom server to its speech recognition service. This app does not save recordings. Feedback covers text, not pronunciation.')+'</p></section>';
+ return '<section class="voice-panel"><button type="button" class="secondary" data-voice="record" '+(voiceState==='transcribing'||voiceState==='requesting'?'disabled':'')+'>'+bi(voiceState==='recording'?'■ 结束录音':'🎙 开始录音 · 最多30秒',voiceState==='recording'?'■ Stop and transcribe':'🎙 Record · up to 30 seconds')+'</button><p id="voice-status" class="voice-status '+(voiceBusy?'voice-live':'')+'" role="status" aria-live="polite">'+esc(voiceMessage||'')+'</p>'+(voiceBusy?'<button type="button" class="textbtn" data-voice="cancel">'+bi('取消','Cancel')+'</button>':'')+(voiceRetry&&!voiceBusy?'<button type="button" class="secondary" data-voice="retry">'+bi('重试这段录音','Retry this recording')+'</button>':'')+'<details class="voice-options"><summary>'+bi('导入录音 / 录音说明','Import audio / About recording')+'</summary><label>'+bi('选择一段录音','Choose an audio recording')+'<input type="file" id="transcribe-file" accept="audio/*" '+(voiceBusy?'disabled':'')+'></label><p class="small">'+bi('录音会经课堂服务发送给语音识别服务。本应用不保存录音；反馈针对文字内容，不评价发音。','Audio is sent through the classroom server to its speech recognition service. This app does not save recordings. Feedback covers text, not pronunciation.')+'</p></details></section>';
 }
 function voiceStatus(state,message){voiceState=state;voiceMessage=message;render()}
 function releaseMic(){clearTimeout(voiceTimer);voiceRecorder?.node?.disconnect();voiceRecorder?.source?.disconnect();voiceRecorder=null;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;const ctx=voiceContext;voiceContext=null;if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})}
@@ -878,6 +985,46 @@ emailAccountMarkup=function(){return accountBeforeMobile()+mobileInstallLink()};
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&['https:','http:'].includes(location.protocol))navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
 // iOS pauses pages without navigation when switching apps or locking the phone.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&voiceBusy){endDictation();voiceMessage='录音已暂停，请重新开始。 Recording stopped. Please start again.';render()}});
+
+// The current exchange stays visible; earlier turns are available on demand.
+function responsePage(u,s,index){
+ const p=PRACTICE[u.id],t=p.turns[index],answer=s.sent[index];
+ if(index&&!s.sent[index-1])return unitHeader(u,4)+'<p>'+bi('先完成第一轮，再接着聊。','Start with the opening reply.')+'</p>'+buttonLink(unitUrl(u.id,'reply'),bi('开始对话','Start the conversation'));
+ const bubble=(row,mine=false)=>'<div class="bubble '+(mine?'mine':'partner')+'"><span class="speaker">'+bi(mine?'你':u.id==='H02'?'老师':'对方',mine?'You':u.id==='H02'?'Teacher':'Partner')+'</span>'+(mine?esc(row):voiced(row))+'</div>';
+ const history=index?'<details class="conversation-history"><summary>'+bi('前面的对话 · '+index+' 轮','Earlier messages · '+index+' turn'+(index>1?'s':''))+'</summary><div class="history-messages">'+p.turns.slice(0,index).map((x,i)=>bubble(x.prompt)+bubble(s.sent[i],true)).join('')+'</div></details>':'';
+ const next=index===2?'<button class="primary" data-done>'+bi('完成这一课 🎉','Finish this lesson 🎉')+'</button>':index===0?buttonLink(unitUrl(u.id,'follow'),bi('接着聊 →','Keep chatting →')):'<button class="primary" data-practice="next">'+bi('接着聊 →','Keep chatting →')+'</button>';
+ const composer='<div class="answer-modes"><button type="button" class="option '+(!s.voice?'selected':'')+'" data-medium="text">'+bi('文字','Type')+'</button><button type="button" class="option '+(s.voice?'selected':'')+'" data-medium="voice">'+bi('🎙 语音','Voice')+'</button></div>'+(s.voice?speechBox():'')+'<form id="unit-reply"><label for="unit-input">'+bi(s.voice?'核对文字，再发送':'你的回答',s.voice?'Check the transcript, then send':'Your reply')+'</label><textarea id="unit-input" '+(voiceBusy?'disabled':'')+' required maxlength="300" placeholder="'+esc('写一句回复… / Your reply…')+'">'+esc(s.drafts[index])+'</textarea><button class="primary" type="submit" '+(voiceBusy?'disabled':'')+'>'+bi('发送','Send')+'</button></form>';
+ return '<div class="conversation-page">'+unitHeader(u,index?4:3)+(index?'':'<p class="scene-intro">'+bi(...p.scene)+'</p>')+history+'<div class="turn-count">'+bi('对话 '+(index+1)+' / 3','Turn '+(index+1)+' / 3')+'</div><section class="dialogue dialogue-current" aria-label="当前对话">'+bubble(t.prompt)+(answer?bubble(answer,true):'')+'</section>'+(answer?'<div class="reply-result">'+coach(u,answer,index)+'<div class="reply-actions"><button class="textbtn" data-edit>'+bi('改一下','Edit reply')+'</button>'+next+'</div></div>':composer)+'</div>';
+}
+// Re-renders from recording/status changes must not replay the chat animation.
+const chatShown=new Set();let chatRevealTimer=null,chatPending=null;
+const renderBeforeChat=render;
+function animateCurrentChat(){
+ if(chatRevealTimer){clearTimeout(chatRevealTimer);chatRevealTimer=null;}
+ const a=activeUnit();if(!a||!['reply','follow'].includes(a.step)){chatPending=null;return;}
+ const root=document.querySelector('.conversation-page');if(!root||!root.querySelector)return;
+ const answer=a.s.sent[a.turn],base=a.u.id+':'+a.turn,key=base+':'+answer;
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const result=root.querySelector('.reply-result'),incoming=root.querySelector('.partner'),outgoing=root.querySelector('.mine');
+ if(!answer){
+  // Editing an answer makes the next submission a new exchange, even if unchanged.
+  for(const k of chatShown)if(k.startsWith(base+':'))chatShown.delete(k);
+  if(!chatShown.has(base)&&!reduced)incoming?.classList.add('chat-arrive');
+  chatShown.add(base);chatPending=null;return;
+ }
+ if(chatShown.has(key)||reduced){chatShown.add(key);chatPending=null;return;}
+ outgoing?.classList.add('chat-arrive');
+ result.hidden=true;
+ if(!chatPending||chatPending.key!==key)chatPending={key,at:Date.now()+520};
+ chatRevealTimer=setTimeout(()=>{
+  chatRevealTimer=null;
+  if(!result.isConnected)return;
+  result.hidden=false;result.classList.add('feedback-arrive');
+  const feedback=result.querySelector('.pragmatic-feedback');feedback?.setAttribute('role','status');
+  chatShown.add(key);chatPending=null;
+ },Math.max(0,chatPending.at-Date.now()));
+}
+render=function(){renderBeforeChat();animateCurrentChat();};
 
 render();
 </script></body></html>

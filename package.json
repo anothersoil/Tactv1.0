@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.cjs",
     "build": "node source/build.cjs",
-    "test": "node source/qa.cjs",
+    "test": "node source/qa.cjs && node source/pragmatics-test.cjs",
     "model:fetch": "node scripts/fetch-model.cjs",
     "test:server": "node source/server-test.cjs",
     "test:browser": "node source/browser-test.cjs",
@@ -16,7 +16,9 @@
     "test:email-browser": "node source/email-browser-test.cjs",
     "test:mobile": "node source/mobile-test.cjs",
     "test:mobile-browser": "node source/mobile-browser-test.cjs",
-    "build:android": "node mobile/android/build.cjs"
+    "build:android": "node mobile/android/build.cjs",
+    "test:pragmatics": "node source/pragmatics-test.cjs",
+    "test:conversation": "node source/conversation-browser-test.cjs"
   },
   "dependencies": {
     "tencentcloud-sdk-nodejs-asr": "4.1.355"
