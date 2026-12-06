@@ -12,12 +12,12 @@ for(const id of ids){
  const study=view('u/'+id+'/learn');assert(!study.includes('换个情境听'));assert(!study.includes(' '+id+'</span>'));assert(study.includes('关联词语'));
  s.checked=true;s.choice='other';const wrong=view('u/'+id+'/check');assert(wrong.includes('你选择的是')&&wrong.includes('为什么不对应'));assert(wrong.includes(run('MEAN.'+id+'.wrong[0]')));s.choice='best';assert(view('u/'+id+'/check').includes('你听懂了'));
  for(let turn=0;turn<3;turn++){
-  s.chatIndex=turn||1;view('u/'+id+'/'+(turn?'follow':'reply'));
+  s.chatIndex=turn||1;assert(!view('u/'+id+'/'+(turn?'follow':'reply')).includes('class="reference-reply"'));
   const raw=data.turns[turn].reference[0],analysis=run('analyzeReply('+JSON.stringify(id)+','+JSON.stringify(raw)+','+turn+')');
   if(!analysis.ready)failures.push({id,turn,raw,missing:analysis.requirements.filter(x=>!x.evidence).map(x=>x.label),issues:analysis.issues});
   el('#unit-input').value=raw;
   for(const f of events.submit)f({target:{id:'unit-reply'},preventDefault(){}});
-  const output=el('#app').innerHTML;assert.equal((output.match(/class="pragmatic-feedback"/g)||[]).length,1);assert(output.includes(raw));assert(!output.includes('这一轮怎么回答'));assert(!output.includes('试着开头'));assert.equal(s.sent[turn],raw);submitted++;
+  const output=el('#app').innerHTML;assert.equal((output.match(/class="pragmatic-feedback"/g)||[]).length,1);assert(output.includes(raw));assert.equal((output.match(/class="reference-reply"/g)||[]).length,1);assert(!output.includes('这一轮怎么回答'));assert(!output.includes('试着开头'));assert.equal(s.sent[turn],raw);submitted++;
  }
  run('completeLesson(activeUnit())');assert(prefs.get('tact-unit-'+id)==='done');assert(view('u/'+id+'/done').includes('恭喜你'));assert(view('history').includes(run('CATALOG.'+id+'.title[0]')));
 }

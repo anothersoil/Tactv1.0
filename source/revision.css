@@ -40,3 +40,5 @@ button:disabled{cursor:wait;opacity:.6}button:focus-visible,a:focus-visible,summ
 @keyframes feedback-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.chat-arrive,.feedback-arrive{animation:none}}
 .conversation-page .voice-panel{padding:12px;margin:12px 0}.conversation-page .voice-panel .secondary{margin:0}.voice-status:empty{display:none}.voice-options{font-size:12px;margin-top:10px}.voice-options summary{cursor:pointer;color:#537168}.voice-options summary .en{display:inline;margin-left:6px;font-size:11px}.voice-options label{display:block;margin:12px 0}.voice-options .small{font-size:12px}
+
+.reference-reply{border-top:1px solid #d8e7de;margin-top:12px;padding-top:12px}.reference-reply>strong{display:block;font-size:13px;font-weight:500;color:#526d64}.reference-reply>strong .en{display:inline;margin-left:6px;font-size:11px}.reference-reply .spoken{border:0;padding:0;margin:10px 0 0;font-size:16px;line-height:1.6}.reference-reply .spoken .en{font-size:12px}.reference-reply .sound{flex-shrink:0}

@@ -133,5 +133,5 @@ function pragmaticFeedback(id,raw,index){
 }
 function coach(u,raw,index){
  const f=pragmaticFeedback(u.id,raw,index);
- return '<section class="pragmatic-feedback" data-status="'+f.status+'" aria-label="语用反馈"><div class="feedback-heading"><span>'+bi('语用反馈','In this conversation')+'</span><strong>'+bi(f.title,({fit:'Fits the exchange',suggestion:'A little clearer',adjust:'Try a different expression',uncertain:'Not sure yet'})[f.status])+'</strong></div><p>'+bi(f.cn,f.en)+'</p>'+(f.example?'<p class="reply-improvement">'+bi('可以说：'+f.example,'You could say: '+f.example)+'</p>':'')+'</section>';
+ return '<section class="pragmatic-feedback" data-status="'+f.status+'" aria-label="语用反馈"><div class="feedback-heading"><span>'+bi('语用反馈','In this conversation')+'</span><strong>'+bi(f.title,({fit:'Fits the exchange',suggestion:'A little clearer',adjust:'Try a different expression',uncertain:'Not sure yet'})[f.status])+'</strong></div><p>'+bi(f.cn,f.en)+'</p>'+'<div class="reference-reply"><strong>'+bi('参考回答 · 不止一种说法','One possible reply')+'</strong>'+voiced(PRACTICE[u.id].turns[index].reference)+'</div>'+'</section>';
 }
