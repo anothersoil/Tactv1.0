@@ -1,0 +1,12 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+# Cloud recognition does not install sherpa, its native binaries or any model.
+RUN npm ci --omit=dev --omit=optional --ignore-scripts && npm cache clean --force
+COPY source ./source
+COPY server.cjs cloud-speech-worker.cjs tencent-asr.cjs recorder-worklet.js email-auth.cjs mail-provider.cjs install-support.cjs ./
+RUN npm run build && npm test && npm run test:email && npm run test:mobile && npm run test:cloud && npm run test:cloud-smoke && chown -R node:node /app
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=10000 ASR_PROVIDER=tencent
+USER node
+EXPOSE 10000
+CMD ["node", "server.cjs"]

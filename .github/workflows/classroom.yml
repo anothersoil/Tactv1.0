@@ -1,0 +1,22 @@
+name: Classroom voice checks
+on:
+  push:
+    branches: [classroom-voice-v07]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  linux-classroom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Linux classroom image and check all lessons
+        run: docker build -f Dockerfile.cloud -t tact-classroom-test .
+      - name: Check queue, authentication, payload limits and recovery
+        run: docker run --rm --entrypoint node tact-classroom-test source/server-test.cjs
+      - name: Check cloud adapter without secrets or billable API calls
+        run: docker run --rm --memory=512m --cpus=0.1 --entrypoint node tact-classroom-test source/cloud-test.cjs
+      - name: Check cloud runtime without native speech packages or a real API call
+        run: docker run --rm --memory=512m --entrypoint node tact-classroom-test source/cloud-smoke.cjs

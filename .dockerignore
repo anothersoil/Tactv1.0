@@ -1,0 +1,14 @@
+.git
+node_modules
+models
+runtime
+checks
+.env
+.env.*
+*.zip
+*.log
+index.html
+assets
+
+mobile
+deliverables
